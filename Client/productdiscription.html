@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Product Details | AVERY DAVIS Textile - Premium Egyptian Cotton</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-primary: #FFFFFF;
+      --bg-secondary: #F8F9FA;
+      --text-primary: #0D0D0D;
+      --text-secondary: #6C757D;
+      --accent-gold: #D4AF37;
+      --accent-gold-dark: #B4941C;
+      --black: #0D0D0D;
+      --dark-grey: #1A1A1A;
+      --white: #FFFFFF;
+      --success: #28A745;
+      --error: #DC3545;
+      --info: #17A2B8;
+      --warning: #FFC107;
+      --shadow: 0 5px 20px rgba(0,0,0,0.08);
+      --shadow-lg: 0 10px 30px rgba(0,0,0,0.12);
+      --transition: all 0.3s ease;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Navigation */
+    .navbar {
+      background: var(--white);
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .nav-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 20px;
+    }
+
+    .logo a {
+      font-size: 1.8rem;
+      font-weight: 800;
+      text-decoration: none;
+      background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-dark));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .logo-accent {
+      color: var(--text-primary);
+      font-weight: 400;
+    }
+
+    .nav-links ul {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+      align-items: center;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-primary);
+      font-weight: 500;
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--accent-gold);
+    }
+
+    .cart-badge {
+      background: var(--accent-gold);
+      color: var(--black);
+      border-radius: 50%;
+      padding: 2px 6px;
+      font-size: 0.75rem;
+      margin-left: 5px;
+      font-weight: bold;
+    }
+
+    .dark-mode-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1.2rem;
+      color: var(--text-primary);
+      padding: 8px;
+      border-radius: 50%;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--text-primary);
+    }
+
+    /* Breadcrumb */
+    .breadcrumb {
+      padding: 1.5rem 0;
+      background: var(--bg-secondary);
+    }
+
+    .breadcrumb a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: var(--transition);
+    }
+
+    .breadcrumb a:hover {
+      color: var(--accent-gold);
+    }
+
+    .breadcrumb span {
+      color: var(--text-primary);
+    }
+
+    /* Product Detail Section */
+    .product-detail {
+      padding: 3rem 0;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+    }
+
+    /* Product Gallery */
+    .product-gallery {
+      position: sticky;
+      top: 100px;
+    }
+
+    .main-image {
+      width: 100%;
+      height: 450px;
+      border-radius: 20px;
+      overflow: hidden;
+      margin-bottom: 1rem;
+      background: var(--bg-secondary);
+    }
+
+    .main-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: var(--transition);
+    }
+
+    .thumbnail-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+    }
+
+    .thumbnail {
+      width: 100%;
+      height: 80px;
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: var(--transition);
+    }
+
+    .thumbnail.active {
+      border-color: var(--accent-gold);
+    }
+
+    .thumbnail img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Product Info */
+    .product-info h1 {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .product-category {
+      display: inline-block;
+      padding: 4px 12px;
+      background: rgba(212,175,55,0.1);
+      color: var(--accent-gold);
+      border-radius: 50px;
+      font-size: 0.8rem;
+      margin-bottom: 1rem;
+    }
+
+    .product-rating {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .stars {
+      color: gold;
+    }
+
+    .reviews-count {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .product-price {
+      margin: 1.5rem 0;
+    }
+
+    .current-price {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+    }
+
+    .original-price {
+      font-size: 1.2rem;
+      color: var(--text-secondary);
+      text-decoration: line-through;
+      margin-left: 1rem;
+    }
+
+    .discount-badge {
+      display: inline-block;
+      background: var(--success);
+      color: white;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      margin-left: 1rem;
+    }
+
+    .product-description {
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin: 1.5rem 0;
+    }
+
+    /* Product Options */
+    .product-options {
+      margin: 1.5rem 0;
+    }
+
+    .option-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .option-group label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .color-options {
+      display: flex;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+    }
+
+    .color-option {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: var(--transition);
+    }
+
+    .color-option.selected {
+      border-color: var(--accent-gold);
+      transform: scale(1.1);
+    }
+
+    .size-options {
+      display: flex;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+    }
+
+    .size-option {
+      padding: 8px 20px;
+      border: 1px solid #e9ecef;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .size-option.selected {
+      background: var(--accent-gold);
+      border-color: var(--accent-gold);
+      color: var(--black);
+    }
+
+    .quantity-selector {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .quantity-selector button {
+      width: 40px;
+      height: 40px;
+      border: 1px solid #e9ecef;
+      background: var(--white);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1.2rem;
+      transition: var(--transition);
+    }
+
+    .quantity-selector button:hover {
+      background: var(--accent-gold);
+    }
+
+    .quantity-selector span {
+      font-size: 1.2rem;
+      min-width: 50px;
+      text-align: center;
+    }
+
+    .add-to-cart-btn {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-dark));
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      margin-top: 1rem;
+    }
+
+    .add-to-cart-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(212,175,55,0.3);
+    }
+
+    /* Product Meta */
+    .product-meta {
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #e9ecef;
+    }
+
+    .meta-item {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .meta-item i {
+      width: 25px;
+      color: var(--accent-gold);
+    }
+
+    /* Tabs Section */
+    .product-tabs {
+      padding: 3rem 0;
+      background: var(--bg-secondary);
+    }
+
+    .tabs-header {
+      display: flex;
+      gap: 2rem;
+      border-bottom: 2px solid #e9ecef;
+      margin-bottom: 2rem;
+    }
+
+    .tab-btn {
+      padding: 1rem 0;
+      background: none;
+      border: none;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text-secondary);
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .tab-btn.active {
+      color: var(--accent-gold);
+    }
+
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--accent-gold);
+    }
+
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Specifications Table */
+    .specs-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .specs-table tr {
+      border-bottom: 1px solid #e9ecef;
+    }
+
+    .specs-table td {
+      padding: 1rem;
+    }
+
+    .specs-table td:first-child {
+      font-weight: 600;
+      width: 200px;
+    }
+
+    /* Reviews */
+    .review {
+      padding: 1.5rem;
+      background: var(--white);
+      border-radius: 15px;
+      margin-bottom: 1rem;
+    }
+
+    .review-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+    }
+
+    .review-name {
+      font-weight: 600;
+    }
+
+    .review-date {
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+    }
+
+    .review-rating {
+      margin: 0.5rem 0;
+    }
+
+    .review-text {
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* Related Products */
+    .related-products {
+      padding: 3rem 0;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 2rem;
+      margin-bottom: 1rem;
+    }
+
+    .gold-line {
+      width: 80px;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent-gold), transparent);
+      margin: 0 auto 3rem;
+    }
+
+    .related-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 2rem;
+    }
+
+    .related-card {
+      background: var(--white);
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+      cursor: pointer;
+    }
+
+    .related-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .related-card img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+    }
+
+    .related-card-info {
+      padding: 1rem;
+    }
+
+    .related-card-name {
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .related-card-price {
+      color: var(--accent-gold);
+      font-weight: 600;
+    }
+
+    /* Footer */
+    .footer {
+      background: var(--dark-grey);
+      color: var(--white);
+      padding: 3rem 0 1rem;
+      margin-top: 4rem;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+    }
+
+    .footer-bottom {
+      text-align: center;
+      padding-top: 2rem;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      margin-top: 2rem;
+    }
+
+    /* Notification */
+    .notification {
+      position: fixed;
+      top: 100px;
+      right: 20px;
+      padding: 1rem 1.5rem;
+      border-radius: 12px;
+      color: white;
+      z-index: 2000;
+      animation: slideIn 0.3s ease;
+      box-shadow: var(--shadow-lg);
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(100px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .mobile-menu-btn {
+        display: block;
+      }
+      
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: var(--bg-primary);
+        padding: 1rem;
+      }
+      
+      .nav-links.active {
+        display: block;
+      }
+      
+      .nav-links ul {
+        flex-direction: column;
+      }
+      
+      .product-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .product-gallery {
+        position: static;
+      }
+      
+      .tabs-header {
+        overflow-x: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container nav-container">
+      <div class="logo">
+        <a href="index.html">AVERY DAVIS</a>
+        <span class="logo-accent">Textile</span>
+      </div>
+      <button class="mobile-menu-btn" id="mobileMenuBtn">
+        <i class="fas fa-bars"></i>
+      </button>
+      <div class="nav-links" id="navLinks">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="products.html">Products</a></li>
+          <li><a href="cart.html">Cart <span id="cartBadge" class="cart-badge">0</span></a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><button id="darkModeToggle" class="dark-mode-btn"><i class="fas fa-moon"></i></button></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+      <div class="container">
+        <a href="index.html">Home</a> / 
+        <a href="products.html">Products</a> / 
+        <a href="products.html?category=Cotton">Cotton</a> / 
+        <span>Egyptian Cotton Premium</span>
+      </div>
+    </div>
+
+    <!-- Product Detail Section -->
+    <section class="product-detail">
+      <div class="container">
+        <div class="product-grid">
+          <!-- Product Gallery -->
+          <div class="product-gallery">
+            <div class="main-image" id="mainImage">
+              <img id="mainImageSrc" src="https://picsum.photos/id/20/600/450" alt="Egyptian Cotton Premium">
+            </div>
+            <div class="thumbnail-grid" id="thumbnailGrid">
+              <div class="thumbnail active" data-img="https://picsum.photos/id/20/600/450">
+                <img src="https://picsum.photos/id/20/100/100" alt="Thumb 1">
+              </div>
+              <div class="thumbnail" data-img="https://picsum.photos/id/21/600/450">
+                <img src="https://picsum.photos/id/21/100/100" alt="Thumb 2">
+              </div>
+              <div class="thumbnail" data-img="https://picsum.photos/id/22/600/450">
+                <img src="https://picsum.photos/id/22/100/100" alt="Thumb 3">
+              </div>
+              <div class="thumbnail" data-img="https://picsum.photos/id/23/600/450">
+                <img src="https://picsum.photos/id/23/100/100" alt="Thumb 4">
+              </div>
+            </div>
+          </div>
+
+          <!-- Product Info -->
+          <div class="product-info">
+            <span class="product-category">Cotton / Premium Collection</span>
+            <h1>Egyptian Cotton Premium</h1>
+            
+            <div class="product-rating">
+              <div class="stars">
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star-half-alt"></i>
+              </div>
+              <span class="reviews-count">4.8 out of 5 (234 reviews)</span>
+            </div>
+            
+            <div class="product-price">
+              <span class="current-price">$45.99</span>
+              <span class="original-price">$65.99</span>
+              <span class="discount-badge">Save $20.00</span>
+            </div>
+            
+            <div class="product-description">
+              <p>Experience the ultimate in luxury with our Egyptian Cotton Premium fabric. Sourced from the finest cotton fields in Egypt, this fabric offers exceptional softness, breathability, and durability. Perfect for luxury bedding, high-end apparel, and premium home textiles.</p>
+              <p style="margin-top: 0.5rem;">Key Features: 100% Egyptian Cotton, 400 thread count, hypoallergenic, machine washable, eco-friendly dyeing process.</p>
+            </div>
+            
+            <div class="product-options">
+              <div class="option-group">
+                <label>Select Color</label>
+                <div class="color-options" id="colorOptions">
+                  <div class="color-option selected" style="background: #FFFFFF;" data-color="White"></div>
+                  <div class="color-option" style="background: #F5F5DC;" data-color="Cream"></div>
+                  <div class="color-option" style="background: #D4AF37;" data-color="Gold"></div>
+                  <div class="color-option" style="background: #2C2C2C;" data-color="Charcoal"></div>
+                </div>
+              </div>
+              
+              <div class="option-group">
+                <label>Select Size</label>
+                <div class="size-options" id="sizeOptions">
+                  <div class="size-option selected" data-size="S">S</div>
+                  <div class="size-option" data-size="M">M</div>
+                  <div class="size-option" data-size="L">L</div>
+                  <div class="size-option" data-size="XL">XL</div>
+                </div>
+              </div>
+              
+              <div class="option-group">
+                <label>Quantity</label>
+                <div class="quantity-selector">
+                  <button onclick="updateQuantity(-1)">-</button>
+                  <span id="quantityValue">1</span>
+                  <button onclick="updateQuantity(1)">+</button>
+                </div>
+              </div>
+            </div>
+            
+            <button class="add-to-cart-btn" onclick="addToCart()">
+              <i class="fas fa-shopping-cart"></i> Add to Cart
+            </button>
+            
+            <div class="product-meta">
+              <div class="meta-item">
+                <i class="fas fa-truck"></i>
+                <span>Free shipping on orders over $100</span>
+              </div>
+              <div class="meta-item">
+                <i class="fas fa-undo-alt"></i>
+                <span>30-day return policy</span>
+              </div>
+              <div class="meta-item">
+                <i class="fas fa-shield-alt"></i>
+                <span>100% authentic product guarantee</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tabs Section -->
+    <section class="product-tabs">
+      <div class="container">
+        <div class="tabs-header">
+          <button class="tab-btn active" onclick="switchTab('description')">Description</button>
+          <button class="tab-btn" onclick="switchTab('specifications')">Specifications</button>
+          <button class="tab-btn" onclick="switchTab('care')">Care Instructions</button>
+          <button class="tab-btn" onclick="switchTab('reviews')">Reviews (234)</button>
+        </div>
+        
+        <div id="description" class="tab-content active">
+          <h3>Product Description</h3>
+          <p>Egyptian Cotton is renowned worldwide as the finest cotton available. Our premium collection features extra-long staple fibers that produce exceptionally soft, strong, and durable fabric.</p>
+          <p style="margin-top: 1rem;">The cotton is hand-picked to preserve fiber integrity, resulting in a fabric that becomes softer with every wash. Perfect for those who appreciate the finer things in life, this fabric offers:</p>
+          <ul style="margin-top: 1rem; margin-left: 1.5rem;">
+            <li>Exceptional breathability for year-round comfort</li>
+            <li>Hypoallergenic properties ideal for sensitive skin</li>
+            <li>High tensile strength for long-lasting durability</li>
+            <li>Luxurious feel comparable to silk</li>
+            <li>Color retention that stays vibrant wash after wash</li>
+          </ul>
+        </div>
+        
+        <div id="specifications" class="tab-content">
+          <h3>Technical Specifications</h3>
+          <table class="specs-table">
+            <tr><td>Material</td><td>100% Egyptian Cotton</td></tr>
+            <tr><td>Thread Count</td><td>400 TC</td></tr>
+            <tr><td>Weave Type</td><td>Sateen</td></tr>
+            <tr><td>Weight</td><td>150 GSM</td></tr>
+            <tr><td>Width</td><td>60 inches (152 cm)</td></tr>
+            <tr><td>Certification</td><td>OEKO-TEX Standard 100, GOTS Certified</td></tr>
+            <tr><td>Origin</td><td>Egypt (Grown) / Made in Italy</td></tr>
+            <tr><td>Color Fastness</td><td>Grade 4-5</td></tr>
+          </table>
+        </div>
+        
+        <div id="care" class="tab-content">
+          <h3>Care Instructions</h3>
+          <p>To maintain the quality and longevity of your Egyptian Cotton fabric, please follow these care guidelines:</p>
+          <ul style="margin-top: 1rem; margin-left: 1.5rem;">
+            <li>Machine wash cold with similar colors</li>
+            <li>Use mild detergent without bleach or optical brighteners</li>
+            <li>Tumble dry low or line dry for best results</li>
+            <li>Remove promptly from dryer to minimize wrinkles</li>
+            <li>Iron on medium heat if necessary</li>
+            <li>Do not dry clean</li>
+          </ul>
+          <p style="margin-top: 1rem;"><strong>Tip:</strong> Wash before first use to enhance softness and remove any finishing agents.</p>
+        </div>
+        
+        <div id="reviews" class="tab-content">
+          <h3>Customer Reviews</h3>
+          <div class="review">
+            <div class="review-header">
+              <span class="review-name">Sarah Johnson</span>
+              <span class="review-date">March 15, 2025</span>
+            </div>
+            <div class="review-rating">
+              <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+            </div>
+            <p class="review-text">Absolutely stunning fabric! The quality is exceptional and it feels so luxurious. Made the most beautiful bedding with it. Will definitely order again!</p>
+          </div>
+          
+          <div class="review">
+            <div class="review-header">
+              <span class="review-name">Michael Chen</span>
+              <span class="review-date">March 10, 2025</span>
+            </div>
+            <div class="review-rating">
+              <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+            </div>
+            <p class="review-text">Used this for a client's luxury curtains and they were blown away. The drape is perfect and the color is rich. Highly recommend!</p>
+          </div>
+          
+          <div class="review">
+            <div class="review-header">
+              <span class="review-name">Emma Rodriguez</span>
+              <span class="review-date">March 5, 2025</span>
+            </div>
+            <div class="review-rating">
+              <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+            </div>
+            <p class="review-text">The softest cotton I've ever worked with. It's worth every penny. Customer service was also excellent!</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Related Products -->
+    <section class="related-products">
+      <div class="container">
+        <h2 class="section-title">You May Also Like</h2>
+        <div class="gold-line"></div>
+        <div class="related-grid" id="relatedGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div>
+        <h3>AVERY DAVIS</h3>
+        <p>Redefining textile luxury with sustainable elegance.</p>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <ul style="list-style: none;">
+          <li><a href="index.html" style="color: white;">Home</a></li>
+          <li><a href="about.html" style="color: white;">About</a></li>
+          <li><a href="products.html" style="color: white;">Products</a></li>
+          <li><a href="contact.html" style="color: white;">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <p><i class="fas fa-phone"></i> +94 112 345 678</p>
+        <p><i class="fas fa-envelope"></i> luxury@averydavis.com</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2025 AVERY DAVIS Textile. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    // ===== PRODUCT DATA =====
+    const currentProduct = {
+      id: 1,
+      name: "Egyptian Cotton Premium",
+      price: 45.99,
+      category: "Cotton"
+    };
+    
+    const relatedProducts = [
+      { id: 2, name: "Mulberry Silk Charmeuse", price: 89.99, image: "https://picsum.photos/id/30/300/200" },
+      { id: 3, name: "Belgian Linen Natural", price: 65.99, image: "https://picsum.photos/id/40/300/200" },
+      { id: 4, name: "Premium Polyester Blend", price: 29.99, image: "https://picsum.photos/id/50/300/200" },
+      { id: 5, name: "Organic Cotton Jersey", price: 35.99, image: "https://picsum.photos/id/80/300/200" }
+    ];
+    
+    // ===== CART SYSTEM =====
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+    let selectedColor = "White";
+    let selectedSize = "S";
+    let quantity = 1;
+    
+    // Update cart badge
+    function updateCartBadge() {
+      const badge = document.getElementById('cartBadge');
+      if (badge) {
+        const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+        badge.textContent = totalItems;
+      }
+    }
+    
+    // Update quantity
+    function updateQuantity(delta) {
+      quantity += delta;
+      if (quantity < 1) quantity = 1;
+      if (quantity > 99) quantity = 99;
+      document.getElementById('quantityValue').textContent = quantity;
+    }
+    
+    // Add to cart
+    function addToCart() {
+      const existingItem = cart.find(item => 
+        item.id === currentProduct.id && 
+        item.options?.color === selectedColor && 
+        item.options?.size === selectedSize
+      );
+      
+      if (existingItem) {
+        existingItem.quantity += quantity;
+      } else {
+        cart.push({
+          ...currentProduct,
+          quantity: quantity,
+          options: { color: selectedColor, size: selectedSize },
+          image: "https://picsum.photos/id/20/100/100"
+        });
+      }
+      
+      localStorage.setItem('cart', JSON.stringify(cart));
+      updateCartBadge();
+      showNotification(`${currentProduct.name} (${selectedColor}, ${selectedSize}) added to cart!`, 'success');
+    }
+    
+    // Show notification
+    function showNotification(message, type) {
+      const notification = document.createElement('div');
+      const colors = { success: '#28A745', error: '#DC3545', info: '#17A2B8' };
+      notification.className = 'notification';
+      notification.style.background = colors[type];
+      notification.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : 'info-circle'}"></i> ${message}`;
+      document.body.appendChild(notification);
+      setTimeout(() => notification.remove(), 3000);
+    }
+    
+    // Gallery functions
+    function initGallery() {
+      const thumbnails = document.querySelectorAll('.thumbnail');
+      const mainImage = document.getElementById('mainImageSrc');
+      
+      thumbnails.forEach(thumb => {
+        thumb.addEventListener('click', function() {
+          thumbnails.forEach(t => t.classList.remove('active'));
+          this.classList.add('active');
+          const imgSrc = this.getAttribute('data-img');
+          mainImage.src = imgSrc;
+        });
+      });
+    }
+    
+    // Color selection
+    function initColorSelection() {
+      const colorOptions = document.querySelectorAll('.color-option');
+      colorOptions.forEach(option => {
+        option.addEventListener('click', function() {
+          colorOptions.forEach(opt => opt.classList.remove('selected'));
+          this.classList.add('selected');
+          selectedColor = this.getAttribute('data-color');
+        });
+      });
+    }
+    
+    // Size selection
+    function initSizeSelection() {
+      const sizeOptions = document.querySelectorAll('.size-option');
+      sizeOptions.forEach(option => {
+        option.addEventListener('click', function() {
+          sizeOptions.forEach(opt => opt.classList.remove('selected'));
+          this.classList.add('selected');
+          selectedSize = this.getAttribute('data-size');
+        });
+      });
+    }
+    
+    // Tab switching
+    function switchTab(tabId) {
+      const tabs = ['description', 'specifications', 'care', 'reviews'];
+      tabs.forEach(id => {
+        const content = document.getElementById(id);
+        const btn = document.querySelector(`.tab-btn[onclick="switchTab('${id}')"]`);
+        if (id === tabId) {
+          content.classList.add('active');
+          if (btn) btn.classList.add('active');
+        } else {
+          content.classList.remove('active');
+          if (btn) btn.classList.remove('active');
+        }
+      });
+    }
+    
+    // Display related products
+    function displayRelatedProducts() {
+      const grid = document.getElementById('relatedGrid');
+      grid.innerHTML = relatedProducts.map(product => `
+        <div class="related-card" onclick="window.location.href='product-detail.html?id=${product.id}'">
+          <img src="${product.image}" alt="${product.name}">
+          <div class="related-card-info">
+            <div class="related-card-name">${product.name}</div>
+            <div class="related-card-price">$${product.price.toFixed(2)}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+    
+    // Dark mode
+    function initDarkMode() {
+      const toggle = document.getElementById('darkModeToggle');
+      const savedTheme = localStorage.getItem('theme');
+      if (savedTheme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        toggle.innerHTML = '<i class="fas fa-sun"></i>';
+      }
+      toggle.addEventListener('click', () => {
+        const currentTheme = document.documentElement.getAttribute('data-theme');
+        if (currentTheme === 'dark') {
+          document.documentElement.removeAttribute('data-theme');
+          localStorage.setItem('theme', 'light');
+          toggle.innerHTML = '<i class="fas fa-moon"></i>';
+        } else {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          localStorage.setItem('theme', 'dark');
+          toggle.innerHTML = '<i class="fas fa-sun"></i>';
+        }
+      });
+    }
+    
+    // Mobile menu
+    function initMobileMenu() {
+      const menuBtn = document.getElementById('mobileMenuBtn');
+      const navLinks = document.getElementById('navLinks');
+      menuBtn.addEventListener('click', () => navLinks.classList.toggle('active'));
+    }
+    
+    // Make functions global
+    window.updateQuantity = updateQuantity;
+    window.addToCart = addToCart;
+    window.switchTab = switchTab;
+    
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      initGallery();
+      initColorSelection();
+      initSizeSelection();
+      displayRelatedProducts();
+      updateCartBadge();
+      initDarkMode();
+      initMobileMenu();
+    });
+  </script>
+</body>
+</html>

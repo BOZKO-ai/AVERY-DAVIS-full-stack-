@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="AVERY DAVIS Textile — premium luxury textile solutions. Discover our curated collection and shop with a fast, modern experience."
+    />
+    <title>AVERY DAVIS | Home</title>
+    <link rel="stylesheet" href="./theme.css" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="siteHeader">
+      <div class="container headerInner">
+        <a class="brand" href="index.html" aria-label="Go to home">
+          <span class="brandMark" aria-hidden="true"></span>
+          <span class="brandText">AVERY DAVIS</span>
+        </a>
+
+        <button id="navToggle" class="iconButton navToggle" aria-label="Open menu" aria-expanded="false">
+          Menu
+        </button>
+
+        <nav id="nav" class="nav" aria-label="Primary">
+          <a class="navLink" href="index.html">Home</a>
+          <a class="navLink" href="products.html">Products</a>
+          <a class="navLink" href="services.html">Services</a>
+          <a class="navLink" href="about.html">About</a>
+          <a class="navLink" href="contact.html">Contact</a>
+          <a class="navLink navLinkCart" href="cart.html">
+            Cart <span class="badge" id="cartBadge">0</span>
+          </a>
+        </nav>
+
+        <div class="headerActions">
+          <button id="themeToggle" class="iconButton" type="button">
+            <span class="themeText">Theme</span>
+          </button>
+          <div class="userMenu">
+            <span id="userName" class="userName"></span>
+            <span id="authLinks">
+              <a class="btn btn--ghost" href="login.html">Login</a>
+              <a class="btn" href="register.html">Register</a>
+            </span>
+            <button id="logoutBtn" class="btn btn--ghost" type="button" style="display: none">Logout</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="pageContent">
+      <div class="container grid2">
+        <section class="card hero">
+          <span class="badge">Premium • Since 1985</span>
+          <h1>Luxury textiles, built for modern brands.</h1>
+          <p>
+            Shop curated fabrics, read real reviews, and checkout fast. Designed with clean UI/UX, smooth transitions,
+            and mobile-first performance.
+          </p>
+          <div class="formActions">
+            <a class="btn" href="products.html">Explore products</a>
+            <a class="btn btn--ghost" href="about.html">Our story</a>
+          </div>
+        </section>
+
+        <aside class="card hero">
+          <h2 style="margin: 0 0 10px">Quick highlights</h2>
+          <ul class="muted" style="margin: 0; padding-left: 18px">
+            <li>Search + filter products</li>
+            <li>Add to cart + place orders</li>
+            <li>Login/Register (JWT)</li>
+            <li>Reviews + ratings</li>
+            <li>Dark/light mode</li>
+          </ul>
+        </aside>
+      </div>
+
+      <div class="container">
+        <div class="sectionTitle">
+          <h2 style="margin: 0">Featured products</h2>
+          <a class="btn btn--ghost" href="products.html">View all</a>
+        </div>
+        <div id="featuredGrid" class="productGrid"></div>
+      </div>
+    </main>
+
+    <footer class="siteFooter">
+      <div class="container muted" style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap">
+        <div>© <span id="year"></span> AVERY DAVIS</div>
+        <div>Fast • Secure • Responsive</div>
+      </div>
+    </footer>
+
+    <script type="module">
+      import { listProducts } from './js/products-data.js';
+      import { starsHtml, formatMoney, escapeHtml } from './js/ui.js';
+      import { addToCart } from './js/cart-store.js';
+      import './js/site.js';
+
+      document.getElementById('year').textContent = String(new Date().getFullYear());
+
+      async function loadFeatured() {
+        const grid = document.getElementById('featuredGrid');
+        if (!grid) return;
+        grid.innerHTML = '<div class="muted">Loading…</div>';
+        const data = await listProducts({ limit: 6, offset: 0 });
+        const items = (data.items || []).slice(0, 6);
+        grid.innerHTML = items
+          .map(
+            (p) => `
+          <article class="card productCard">
+            <a href="product.html?id=${p.id}&src=${encodeURIComponent(p.__source || 'api')}" aria-label="Open ${escapeHtml(p.name)}">
+              <div class="thumb"><img src="${escapeHtml(p.image_url || '')}" alt="${escapeHtml(p.name)}" loading="lazy"/></div>
+            </a>
+            <div class="productMeta">
+              <div>
+                <div class="productTitle">${escapeHtml(p.name)}</div>
+                <div class="muted" style="font-size:13px;">${escapeHtml(p.category || 'General')} • ${starsHtml(p.avg_rating)} <span class="muted">(${p.review_count})</span></div>
+              </div>
+              <div class="productPrice">${formatMoney(p.price)}</div>
+            </div>
+            <div class="formActions">
+              <a class="btn btn--ghost" href="product.html?id=${p.id}&src=${encodeURIComponent(p.__source || 'api')}">Details</a>
+              <button class="btn" data-add="${p.id}">Add to cart</button>
+            </div>
+          </article>
+        `
+          )
+          .join('');
+
+        grid.addEventListener('click', (e) => {
+          const btn = e.target?.closest?.('button[data-add]');
+          if (!btn) return;
+          const id = Number(btn.getAttribute('data-add'));
+          const p = items.find((x) => x.id === id);
+          if (p) addToCart(p, 1);
+        });
+      }
+
+      loadFeatured().catch(() => {
+        const grid = document.getElementById('featuredGrid');
+        if (grid) grid.innerHTML = '<div class="muted">Failed to load products.</div>';
+      });
+    </script>
+  </body>
+</html>
+

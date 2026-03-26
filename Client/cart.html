@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Your cart — review items and place an order." />
+    <title>AVERY DAVIS | Cart</title>
+    <link rel="stylesheet" href="./theme.css" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="siteHeader">
+      <div class="container headerInner">
+        <a class="brand" href="index.html" aria-label="Go to home">
+          <span class="brandMark" aria-hidden="true"></span>
+          <span class="brandText">AVERY DAVIS</span>
+        </a>
+
+        <button id="navToggle" class="iconButton navToggle" aria-label="Open menu" aria-expanded="false">
+          Menu
+        </button>
+
+        <nav id="nav" class="nav" aria-label="Primary">
+          <a class="navLink" href="index.html">Home</a>
+          <a class="navLink" href="products.html">Products</a>
+          <a class="navLink" href="services.html">Services</a>
+          <a class="navLink" href="about.html">About</a>
+          <a class="navLink" href="contact.html">Contact</a>
+          <a class="navLink navLinkCart" href="cart.html">
+            Cart <span class="badge" id="cartBadge">0</span>
+          </a>
+        </nav>
+
+        <div class="headerActions">
+          <button id="themeToggle" class="iconButton" type="button">
+            <span class="themeText">Theme</span>
+          </button>
+          <div class="userMenu">
+            <span id="userName" class="userName"></span>
+            <span id="authLinks">
+              <a class="btn btn--ghost" href="login.html">Login</a>
+              <a class="btn" href="register.html">Register</a>
+            </span>
+            <button id="logoutBtn" class="btn btn--ghost" type="button" style="display: none">Logout</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="pageContent">
+      <div class="container grid2" style="align-items: start">
+        <section class="card" style="padding: 16px">
+          <div class="sectionTitle" style="margin: 0 0 10px">
+            <h1 style="margin: 0; font-size: 22px">Your cart</h1>
+            <a class="btn btn--ghost" href="products.html">Continue shopping</a>
+          </div>
+          <div id="cartItems"></div>
+          <div id="emptyState" class="muted" style="display: none; padding: 16px">
+            Your cart is empty. <a href="products.html" style="text-decoration: underline">Browse products</a>.
+          </div>
+        </section>
+
+        <aside class="card" style="padding: 16px; position: sticky; top: 88px">
+          <h2 style="margin: 0 0 10px; font-size: 18px">Summary</h2>
+          <div class="muted" style="display: flex; justify-content: space-between">
+            <span>Subtotal</span><span id="subtotal">$0.00</span>
+          </div>
+          <div class="formActions" style="margin-top: 12px">
+            <button id="checkoutBtn" class="btn btn--success" type="button">Place order</button>
+            <button id="clearBtn" class="btn btn--ghost" type="button">Clear</button>
+            <div id="status" class="muted"></div>
+          </div>
+          <div class="muted" style="font-size: 13px">Orders require login.</div>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="siteFooter">
+      <div class="container muted" style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap">
+        <div>© <span id="year"></span> AVERY DAVIS</div>
+        <div>Cart • Checkout</div>
+      </div>
+    </footer>
+
+    <script type="module">
+      import './js/site.js';
+      import { getCart, updateQty, removeFromCart, clearCart } from './js/cart-store.js';
+      import { apiFetch, getToken } from './js/api.js';
+      import { formatMoney, escapeHtml, toast } from './js/ui.js';
+
+      document.getElementById('year').textContent = String(new Date().getFullYear());
+
+      const cartItemsEl = document.getElementById('cartItems');
+      const emptyStateEl = document.getElementById('emptyState');
+      const subtotalEl = document.getElementById('subtotal');
+      const statusEl = document.getElementById('status');
+
+      function render() {
+        const items = getCart();
+        if (!items.length) {
+          cartItemsEl.innerHTML = '';
+          emptyStateEl.style.display = '';
+          subtotalEl.textContent = formatMoney(0);
+          return;
+        }
+        emptyStateEl.style.display = 'none';
+        const subtotal = items.reduce((sum, it) => sum + Number(it.price) * Number(it.quantity), 0);
+        subtotalEl.textContent = formatMoney(subtotal);
+
+        cartItemsEl.innerHTML = items
+          .map(
+            (it) => `
+          <div class="card cartRow" data-row="${it.product_id}">
+            <div class="thumb"><img src="${escapeHtml(it.image_url || '')}" alt="${escapeHtml(it.name)}" loading="lazy"/></div>
+            <div>
+              <div style="font-weight:850;">${escapeHtml(it.name)}</div>
+              <div class="muted" style="font-size:13px;">Unit: ${formatMoney(it.price)}</div>
+            </div>
+            <div class="qtyInput">
+              <button class="iconButton" type="button" data-dec="${it.product_id}">-</button>
+              <input type="number" min="1" value="${it.quantity}" data-qty="${it.product_id}" />
+              <button class="iconButton" type="button" data-inc="${it.product_id}">+</button>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-weight:900;">${formatMoney(Number(it.price) * Number(it.quantity))}</div>
+              <div style="margin-top:8px;">
+                <button class="btn btn--ghost" type="button" data-remove="${it.product_id}">Remove</button>
+              </div>
+            </div>
+          </div>
+        `
+          )
+          .join('');
+      }
+
+      cartItemsEl.addEventListener('click', (e) => {
+        const inc = e.target?.closest?.('[data-inc]');
+        const dec = e.target?.closest?.('[data-dec]');
+        const rem = e.target?.closest?.('[data-remove]');
+        if (inc) {
+          const id = Number(inc.getAttribute('data-inc'));
+          const it = getCart().find((x) => x.product_id === id);
+          if (it) updateQty(id, Number(it.quantity) + 1);
+          render();
+        } else if (dec) {
+          const id = Number(dec.getAttribute('data-dec'));
+          const it = getCart().find((x) => x.product_id === id);
+          if (it) updateQty(id, Math.max(1, Number(it.quantity) - 1));
+          render();
+        } else if (rem) {
+          const id = Number(rem.getAttribute('data-remove'));
+          removeFromCart(id);
+          render();
+        }
+      });
+
+      cartItemsEl.addEventListener('change', (e) => {
+        const input = e.target?.closest?.('input[data-qty]');
+        if (!input) return;
+        const id = Number(input.getAttribute('data-qty'));
+        updateQty(id, Number(input.value || 1));
+        render();
+      });
+
+      document.getElementById('clearBtn').addEventListener('click', () => {
+        clearCart();
+        render();
+        toast('Cart cleared', 'success');
+      });
+
+      document.getElementById('checkoutBtn').addEventListener('click', async () => {
+        statusEl.textContent = '';
+        if (!getToken()) {
+          toast('Please login to place an order', 'error');
+          window.location.href = `login.html?next=${encodeURIComponent('cart.html')}`;
+          return;
+        }
+
+        const cart = getCart();
+        if (cart.some((it) => (it.source || 'api') !== 'api')) {
+          toast('Start MySQL to place orders (demo products cannot be ordered)', 'error');
+          statusEl.textContent = 'Checkout requires your API + MySQL.';
+          return;
+        }
+
+        const items = cart.map((it) => ({ product_id: it.product_id, quantity: it.quantity }));
+        if (!items.length) return;
+
+        try {
+          statusEl.textContent = 'Placing order…';
+          const data = await apiFetch('/orders', { method: 'POST', body: { items }, auth: true });
+          clearCart();
+          render();
+          statusEl.textContent = `Order placed (#${data.id})`;
+          toast('Order placed successfully', 'success');
+        } catch (err) {
+          statusEl.textContent = err.message || 'Checkout failed';
+          toast(err.message || 'Checkout failed', 'error');
+        }
+      });
+
+      document.addEventListener('cart:changed', render);
+      render();
+    </script>
+  </body>
+</html>

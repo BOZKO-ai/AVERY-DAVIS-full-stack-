@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Browse AVERY DAVIS products. Search, filter, and add items to your cart." />
+    <title>AVERY DAVIS | Products</title>
+    <link rel="stylesheet" href="./theme.css" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="siteHeader">
+      <div class="container headerInner">
+        <a class="brand" href="index.html" aria-label="Go to home">
+          <span class="brandMark" aria-hidden="true"></span>
+          <span class="brandText">AVERY DAVIS</span>
+        </a>
+
+        <button id="navToggle" class="iconButton navToggle" aria-label="Open menu" aria-expanded="false">
+          Menu
+        </button>
+
+        <nav id="nav" class="nav" aria-label="Primary">
+          <a class="navLink" href="index.html">Home</a>
+          <a class="navLink" href="products.html">Products</a>
+          <a class="navLink" href="services.html">Services</a>
+          <a class="navLink" href="about.html">About</a>
+          <a class="navLink" href="contact.html">Contact</a>
+          <a class="navLink navLinkCart" href="cart.html">
+            Cart <span class="badge" id="cartBadge">0</span>
+          </a>
+        </nav>
+
+        <div class="headerActions">
+          <button id="themeToggle" class="iconButton" type="button">
+            <span class="themeText">Theme</span>
+          </button>
+          <div class="userMenu">
+            <span id="userName" class="userName"></span>
+            <span id="authLinks">
+              <a class="btn btn--ghost" href="login.html">Login</a>
+              <a class="btn" href="register.html">Register</a>
+            </span>
+            <button id="logoutBtn" class="btn btn--ghost" type="button" style="display: none">Logout</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="pageContent">
+      <div class="container">
+        <div class="card" style="padding: 14px">
+          <div class="formGrid">
+            <div>
+              <label for="q">Search</label>
+              <input id="q" type="search" placeholder="Search products…" />
+            </div>
+            <div>
+              <label for="category">Category</label>
+              <select id="category">
+                <option value="">All</option>
+                <option value="Cotton">Cotton</option>
+                <option value="Silk">Silk</option>
+                <option value="Linen">Linen</option>
+                <option value="Polyester">Polyester</option>
+                <option value="Wool">Wool</option>
+              </select>
+            </div>
+            <div>
+              <label for="minPrice">Min price</label>
+              <input id="minPrice" type="number" min="0" step="0.01" placeholder="0.00" />
+            </div>
+            <div>
+              <label for="maxPrice">Max price</label>
+              <input id="maxPrice" type="number" min="0" step="0.01" placeholder="999.00" />
+            </div>
+          </div>
+          <div class="formActions">
+            <button id="applyBtn" class="btn" type="button">Apply</button>
+            <button id="resetBtn" class="btn btn--ghost" type="button">Reset</button>
+            <div class="muted" id="resultMeta" style="margin-left: auto"></div>
+          </div>
+        </div>
+
+        <div style="height: 14px"></div>
+
+        <div id="grid" class="productGrid"></div>
+
+        <div class="formActions" style="justify-content: center; margin-top: 16px">
+          <button id="loadMore" class="btn btn--ghost" type="button">Load more</button>
+        </div>
+      </div>
+    </main>
+
+    <footer class="siteFooter">
+      <div class="container muted" style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap">
+        <div>© <span id="year"></span> AVERY DAVIS</div>
+        <div>Search • Filter • Reviews</div>
+      </div>
+    </footer>
+
+    <script type="module">
+      import './js/site.js';
+      import { listProducts } from './js/products-data.js';
+      import { addToCart } from './js/cart-store.js';
+      import { starsHtml, formatMoney, escapeHtml, toast } from './js/ui.js';
+
+      document.getElementById('year').textContent = String(new Date().getFullYear());
+
+      const state = {
+        limit: 12,
+        offset: 0,
+        total: 0,
+        items: []
+      };
+
+      function readFilters() {
+        const q = document.getElementById('q').value.trim();
+        const category = document.getElementById('category').value;
+        const minPrice = document.getElementById('minPrice').value;
+        const maxPrice = document.getElementById('maxPrice').value;
+        return { q, category, minPrice, maxPrice };
+      }
+
+      function buildQuery({ q, category, minPrice, maxPrice, limit, offset }) {
+        const p = new URLSearchParams();
+        if (q) p.set('search', q);
+        if (category) p.set('category', category);
+        if (minPrice) p.set('minPrice', minPrice);
+        if (maxPrice) p.set('maxPrice', maxPrice);
+        p.set('sort', q ? 'relevance' : 'newest');
+        p.set('limit', String(limit));
+        p.set('offset', String(offset));
+        return `?${p.toString()}`;
+      }
+
+      function renderMeta() {
+        const el = document.getElementById('resultMeta');
+        const shown = state.items.length;
+        el.textContent = `Showing ${shown} of ${state.total}`;
+      }
+
+      function renderGrid(append = false) {
+        const grid = document.getElementById('grid');
+        const html = state.items
+          .map(
+            (p) => `
+          <article class="card productCard">
+            <a href="product.html?id=${p.id}&src=${encodeURIComponent(p.__source || 'api')}" aria-label="Open ${escapeHtml(p.name)}">
+              <div class="thumb"><img src="${escapeHtml(p.image_url || '')}" alt="${escapeHtml(p.name)}" loading="lazy"/></div>
+            </a>
+            <div class="productMeta">
+              <div>
+                <div class="productTitle">${escapeHtml(p.name)}</div>
+                <div class="muted" style="font-size:13px;">${escapeHtml(p.category || 'General')} • ${starsHtml(p.avg_rating)} <span class="muted">(${p.review_count})</span></div>
+              </div>
+              <div class="productPrice">${formatMoney(p.price)}</div>
+            </div>
+            <p class="productDesc">${escapeHtml(p.description).slice(0, 120)}…</p>
+            <div class="formActions">
+              <a class="btn btn--ghost" href="product.html?id=${p.id}&src=${encodeURIComponent(p.__source || 'api')}">Details</a>
+              <button class="btn" data-add="${p.id}" type="button">Add to cart</button>
+            </div>
+          </article>
+        `
+          )
+          .join('');
+
+        if (append) grid.insertAdjacentHTML('beforeend', html);
+        else grid.innerHTML = html || '<div class="muted">No products found.</div>';
+
+        renderMeta();
+
+        const loadMore = document.getElementById('loadMore');
+        loadMore.style.display = state.items.length < state.total ? '' : 'none';
+      }
+
+      async function loadPage({ reset }) {
+        const filters = readFilters();
+        if (reset) {
+          state.offset = 0;
+          state.items = [];
+          document.getElementById('grid').innerHTML = '<div class="muted">Loading…</div>';
+        }
+
+        const data = await listProducts({
+          search: filters.q,
+          category: filters.category,
+          limit: state.limit,
+          offset: state.offset
+        });
+        state.total = Number(data.total || 0);
+        const incoming = data.items || [];
+        state.items = reset ? incoming : state.items.concat(incoming);
+        state.offset = state.items.length;
+        renderGrid(!reset);
+      }
+
+      document.getElementById('applyBtn').addEventListener('click', () => {
+        loadPage({ reset: true }).catch((e) => toast(e.message || 'Failed to load', 'error'));
+      });
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        document.getElementById('q').value = '';
+        document.getElementById('category').value = '';
+        document.getElementById('minPrice').value = '';
+        document.getElementById('maxPrice').value = '';
+        loadPage({ reset: true }).catch((e) => toast(e.message || 'Failed to load', 'error'));
+      });
+      document.getElementById('loadMore').addEventListener('click', () => {
+        loadPage({ reset: false }).catch((e) => toast(e.message || 'Failed to load', 'error'));
+      });
+
+      document.getElementById('grid').addEventListener('click', (e) => {
+        const btn = e.target?.closest?.('button[data-add]');
+        if (!btn) return;
+        const id = Number(btn.getAttribute('data-add'));
+        const p = state.items.find((x) => x.id === id);
+        if (p) addToCart(p, 1);
+      });
+
+      // initial load
+      loadPage({ reset: true }).catch((e) => toast(e.message || 'Failed to load', 'error'));
+    </script>
+  </body>
+</html>
+

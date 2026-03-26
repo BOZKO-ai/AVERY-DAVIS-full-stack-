@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Login to your AVERY DAVIS account." />
+    <title>AVERY DAVIS | Login</title>
+    <link rel="stylesheet" href="./theme.css" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="siteHeader">
+      <div class="container headerInner">
+        <a class="brand" href="index.html" aria-label="Go to home">
+          <span class="brandMark" aria-hidden="true"></span>
+          <span class="brandText">AVERY DAVIS</span>
+        </a>
+
+        <button id="navToggle" class="iconButton navToggle" aria-label="Open menu" aria-expanded="false">
+          Menu
+        </button>
+
+        <nav id="nav" class="nav" aria-label="Primary">
+          <a class="navLink" href="index.html">Home</a>
+          <a class="navLink" href="products.html">Products</a>
+          <a class="navLink" href="about.html">About</a>
+          <a class="navLink" href="contact.html">Contact</a>
+          <a class="navLink navLinkCart" href="cart.html">
+            Cart <span class="badge" id="cartBadge">0</span>
+          </a>
+        </nav>
+
+        <div class="headerActions">
+          <button id="themeToggle" class="iconButton" type="button">
+            <span class="themeText">Theme</span>
+          </button>
+          <div class="userMenu">
+            <span id="userName" class="userName"></span>
+            <span id="authLinks">
+              <a class="btn btn--ghost" href="login.html">Login</a>
+              <a class="btn" href="register.html">Register</a>
+            </span>
+            <button id="logoutBtn" class="btn btn--ghost" type="button" style="display: none">Logout</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="pageContent">
+      <div class="container" style="max-width: 620px">
+        <section class="card" style="padding: 18px">
+          <h1 style="margin: 0 0 8px">Login</h1>
+          <p class="muted" style="margin: 0 0 14px">Welcome back. Please sign in.</p>
+
+          <form id="form">
+            <div class="formGrid">
+              <div>
+                <label for="email">Email</label>
+                <input id="email" type="email" autocomplete="email" required />
+              </div>
+              <div>
+                <label for="password">Password</label>
+                <input id="password" type="password" autocomplete="current-password" required />
+              </div>
+            </div>
+            <div class="formActions">
+              <button class="btn" type="submit">Login</button>
+              <div id="status" class="muted"></div>
+            </div>
+          </form>
+
+          <div class="muted" style="margin-top: 10px">
+            No account? <a href="register.html" style="text-decoration: underline">Create one</a>.
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script type="module">
+      import './js/site.js';
+      import { login } from './js/auth-client.js';
+      import { toast } from './js/ui.js';
+
+      const next = new URLSearchParams(location.search).get('next') || 'index.html';
+
+      document.getElementById('form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const status = document.getElementById('status');
+        status.textContent = '';
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+
+        try {
+          status.textContent = 'Signing in…';
+          await login({ email, password });
+          toast('Logged in', 'success');
+          window.location.href = next;
+        } catch (err) {
+          status.textContent = err.message || 'Login failed';
+          toast(err.message || 'Login failed', 'error');
+        }
+      });
+    </script>
+  </body>
+</html>
+

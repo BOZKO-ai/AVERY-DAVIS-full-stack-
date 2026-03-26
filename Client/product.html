@@ -1,0 +1,1502 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Product details for AVERY DAVIS." />
+    <title>AVERY DAVIS | Product</title>
+    <link rel="stylesheet" href="./theme.css" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="siteHeader">
+      <div class="container headerInner">
+        <a class="brand" href="index.html" aria-label="Go to home">
+          <span class="brandMark" aria-hidden="true"></span>
+          <span class="brandText">AVERY DAVIS</span>
+        </a>
+
+        <button id="navToggle" class="iconButton navToggle" aria-label="Open menu" aria-expanded="false">
+          Menu
+        </button>
+
+        <nav id="nav" class="nav" aria-label="Primary">
+          <a class="navLink" href="index.html">Home</a>
+          <a class="navLink" href="products.html">Products</a>
+          <a class="navLink" href="services.html">Services</a>
+          <a class="navLink" href="about.html">About</a>
+          <a class="navLink" href="contact.html">Contact</a>
+          <a class="navLink navLinkCart" href="cart.html">
+            Cart <span class="badge" id="cartBadge">0</span>
+          </a>
+        </nav>
+
+        <div class="headerActions">
+          <button id="themeToggle" class="iconButton" type="button">
+            <span class="themeText">Theme</span>
+          </button>
+          <div class="userMenu">
+            <span id="userName" class="userName"></span>
+            <span id="authLinks">
+              <a class="btn btn--ghost" href="login.html">Login</a>
+              <a class="btn" href="register.html">Register</a>
+            </span>
+            <button id="logoutBtn" class="btn btn--ghost" type="button" style="display: none">Logout</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="pageContent">
+      <div class="container">
+        <a class="btn btn--ghost" href="products.html">← Back to products</a>
+        <div style="height: 12px"></div>
+
+        <section id="productCard" class="card" style="padding: 16px">
+          <div class="muted">Loading…</div>
+        </section>
+
+        <div style="height: 18px"></div>
+
+        <section class="card" style="padding: 16px">
+          <div class="sectionTitle" style="margin: 0 0 12px">
+            <h2 style="margin: 0">Reviews</h2>
+            <span class="muted" id="reviewsMeta"></span>
+          </div>
+
+          <form id="reviewForm" class="card" style="padding: 14px; margin-bottom: 14px">
+            <div class="formGrid">
+              <div>
+                <label for="stars">Rating</label>
+                <select id="stars" name="stars">
+                  <option value="5">5</option>
+                  <option value="4">4</option>
+                  <option value="3">3</option>
+                  <option value="2">2</option>
+                  <option value="1">1</option>
+                </select>
+              </div>
+              <div>
+                <label for="comment">Comment</label>
+                <textarea id="comment" name="comment" placeholder="Share your experience…"></textarea>
+              </div>
+            </div>
+            <div class="formActions">
+              <button class="btn" type="submit">Submit review</button>
+              <div id="reviewStatus" class="muted"></div>
+            </div>
+          </form>
+
+          <div id="reviewsList" class="reviewList"></div>
+          <div class="formActions" style="justify-content: center">
+            <button id="loadMoreReviews" class="btn btn--ghost" type="button">Load more</button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="siteFooter">
+      <div class="container muted" style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap">
+        <div>© <span id="year"></span> AVERY DAVIS</div>
+        <div>Details • Reviews</div>
+      </div>
+    </footer>
+
+    <script type="module">
+      import './js/site.js';
+      import { apiFetch, getToken } from './js/api.js';
+      import { getProduct } from './js/products-data.js';
+      import { addToCart } from './js/cart-store.js';
+      import { escapeHtml, formatMoney, starsHtml, toast } from './js/ui.js';
+
+      document.getElementById('year').textContent = String(new Date().getFullYear());
+
+      const params = new URLSearchParams(location.search);
+      const id = Number(params.get('id') || 0);
+      const src = params.get('src') || 'api';
+
+      const productCard = document.getElementById('productCard');
+      const reviewsList = document.getElementById('reviewsList');
+      const loadMoreBtn = document.getElementById('loadMoreReviews');
+      const meta = document.getElementById('reviewsMeta');
+
+      const reviewState = { limit: 6, offset: 0, items: [] };
+      let product = null;
+
+      function renderProduct() {
+        if (!product) return;
+        productCard.innerHTML = `
+          <div class="grid2" style="grid-template-columns: 0.9fr 1.1fr;">
+            <div class="thumb" style="aspect-ratio: 4/3;">
+              <img src="${escapeHtml(product.image_url || '')}" alt="${escapeHtml(product.name)}" loading="lazy" />
+            </div>
+            <div>
+              <div class="badge">${escapeHtml(product.category || 'General')}</div>
+              <h1 style="margin: 10px 0 8px; font-size: 28px; line-height: 1.15;">${escapeHtml(product.name)}</h1>
+              <div class="muted" style="margin-bottom: 10px;">${starsHtml(product.avg_rating)} <span class="muted">(${product.review_count})</span></div>
+              <div class="productPrice" style="font-size: 22px;">${formatMoney(product.price)}</div>
+              <p class="muted" style="margin: 10px 0 0;">${escapeHtml(product.description)}</p>
+              <div class="formActions">
+                <button id="addBtn" class="btn" type="button">Add to cart</button>
+              </div>
+            </div>
+          </div>
+        `;
+        document.getElementById('addBtn').addEventListener('click', () => addToCart(product, 1));
+      }
+
+      function renderReviews(append = false) {
+        const html = reviewState.items
+          .map(
+            (r) => `
+          <div class="card reviewCard">
+            <div class="reviewHeader">
+              <div>
+                <div class="reviewName">${escapeHtml(r.user_name)}</div>
+                <div class="muted" style="font-size:13px;">${new Date(r.created_at).toLocaleString()}</div>
+              </div>
+              <div>${starsHtml(r.stars)}</div>
+            </div>
+            <p style="margin:10px 0 0;">${escapeHtml(r.comment)}</p>
+          </div>
+        `
+          )
+          .join('');
+
+        if (append) reviewsList.insertAdjacentHTML('beforeend', html);
+        else reviewsList.innerHTML = html || '<div class="muted">No reviews yet.</div>';
+      }
+
+      async function loadProduct() {
+        if (!id) throw new Error('Missing product id');
+        product = await getProduct({ id, source: src });
+        renderProduct();
+        meta.textContent = `Avg ${Number(product.avg_rating || 0).toFixed(1)} / 5`;
+      }
+
+      async function loadMoreReviews() {
+        if (src === 'fake') {
+          loadMoreBtn.style.display = 'none';
+          if (!reviewState.items.length) {
+            reviewsList.innerHTML = '<div class="muted">Internet sample products do not support reviews in this demo. Start MySQL to enable full reviews.</div>';
+          }
+          return;
+        }
+        loadMoreBtn.disabled = true;
+        loadMoreBtn.textContent = 'Loading…';
+        const data = await apiFetch(`/products/${id}/reviews?limit=${reviewState.limit}&offset=${reviewState.offset}`);
+        const incoming = data.items || [];
+        reviewState.items = reviewState.items.concat(incoming);
+        reviewState.offset = reviewState.items.length;
+        renderReviews(true);
+        if (incoming.length < reviewState.limit) loadMoreBtn.style.display = 'none';
+        loadMoreBtn.disabled = false;
+        loadMoreBtn.textContent = 'Load more';
+      }
+
+      document.getElementById('reviewForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const status = document.getElementById('reviewStatus');
+        status.textContent = '';
+
+        if (src === 'fake') {
+          toast('Reviews require your own API + MySQL', 'error');
+          return;
+        }
+
+        if (!getToken()) {
+          toast('Please login to post a review', 'error');
+          window.location.href = `login.html?next=${encodeURIComponent(location.pathname + location.search)}`;
+          return;
+        }
+
+        const stars = Number(document.getElementById('stars').value);
+        const comment = document.getElementById('comment').value.trim();
+        if (comment.length < 5) {
+          toast('Comment must be at least 5 characters', 'error');
+          return;
+        }
+
+        try {
+          status.textContent = 'Submitting…';
+          await apiFetch(`/products/${id}/reviews`, { method: 'POST', body: { stars, comment }, auth: true });
+          status.textContent = 'Submitted!';
+          document.getElementById('comment').value = '';
+          reviewState.items = [];
+          reviewState.offset = 0;
+          reviewsList.innerHTML = '';
+          loadMoreBtn.style.display = '';
+          await loadProduct();
+          await loadMoreReviews();
+        } catch (err) {
+          status.textContent = err.message || 'Failed to submit';
+        }
+      });
+
+      Promise.all([loadProduct(), loadMoreReviews()]).catch((e) => {
+        productCard.innerHTML = `<div class="muted">Failed to load. ${escapeHtml(e.message || '')}</div>`;
+      });
+    </script>
+  </body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Explore AVERY DAVIS premium textile collection. Customize your fabrics with our advanced design tools.">
+  <meta name="keywords" content="custom textile, premium fabrics, cotton, silk, linen, polyester, custom costume">
+  <meta name="author" content="AVERY DAVIS Textile">
+  <title>Products | AVERY DAVIS Textile - Premium Custom Fabrics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  
+  <style>
+    :root {
+      --bg-primary: #FFFFFF;
+      --bg-secondary: #F5F5F5;
+      --text-primary: #0D0D0D;
+      --text-secondary: #1A1A1A;
+      --accent-gold: #D4AF37;
+      --accent-gold-dark: #B4941C;
+      --black: #0D0D0D;
+      --dark-grey: #1A1A1A;
+      --white: #FFFFFF;
+      --glass-bg: rgba(255, 255, 255, 0.1);
+      --glass-border: rgba(255, 255, 255, 0.2);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.1);
+      --shadow-md: 0 5px 20px rgba(0, 0, 0, 0.15);
+      --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.2);
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg-primary: #0D0D0D;
+      --bg-secondary: #1A1A1A;
+      --text-primary: #FFFFFF;
+      --text-secondary: #E0E0E0;
+      --glass-bg: rgba(0, 0, 0, 0.3);
+      --glass-border: rgba(255, 255, 255, 0.1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      transition: var(--transition);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Navbar Styles */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: var(--bg-primary);
+      backdrop-filter: blur(10px);
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .nav-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 20px;
+    }
+
+    .logo a {
+      font-size: 1.8rem;
+      font-weight: 700;
+      text-decoration: none;
+      color: var(--accent-gold);
+    }
+
+    .logo-accent {
+      color: var(--text-primary);
+      font-weight: 400;
+    }
+
+    .nav-links ul {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+      align-items: center;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-primary);
+      font-weight: 500;
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--accent-gold);
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -5px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--accent-gold);
+      transition: var(--transition);
+    }
+
+    .nav-links a:hover::after,
+    .nav-links a.active::after {
+      width: 100%;
+    }
+
+    .cart-badge {
+      background: var(--accent-gold);
+      color: var(--black);
+      border-radius: 50%;
+      padding: 2px 6px;
+      font-size: 0.75rem;
+      margin-left: 5px;
+      font-weight: bold;
+    }
+
+    .dark-mode-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1.2rem;
+      color: var(--text-primary);
+      transition: var(--transition);
+      padding: 8px;
+      border-radius: 50%;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--text-primary);
+    }
+
+    /* Page Header */
+    .page-header {
+      background: linear-gradient(135deg, var(--black), var(--dark-grey));
+      padding: 4rem 0;
+      text-align: center;
+    }
+
+    .page-title {
+      font-size: 3rem;
+      color: var(--white);
+      margin-bottom: 1rem;
+    }
+
+    .page-subtitle {
+      color: var(--accent-gold);
+    }
+
+    /* Filters Section */
+    .filters-section {
+      padding: 2rem 0;
+      background: var(--bg-secondary);
+    }
+
+    .filters-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 10px 24px;
+      background: var(--bg-primary);
+      border: 1px solid var(--glass-border);
+      color: var(--text-primary);
+      border-radius: 50px;
+      cursor: pointer;
+      transition: var(--transition);
+      font-weight: 500;
+    }
+
+    .filter-btn.active,
+    .filter-btn:hover {
+      background: var(--accent-gold);
+      color: var(--black);
+      border-color: var(--accent-gold);
+    }
+
+    .search-box {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .search-box input {
+      padding: 10px 20px;
+      border-radius: 50px;
+      border: 1px solid var(--glass-border);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      width: 250px;
+    }
+
+    .sort-select {
+      padding: 10px 20px;
+      border-radius: 50px;
+      border: 1px solid var(--glass-border);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    /* Products Grid */
+    .products-section {
+      padding: 4rem 0;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 2rem;
+    }
+
+    .product-card {
+      background: var(--bg-primary);
+      border-radius: 20px;
+      overflow: hidden;
+      transition: var(--transition);
+      box-shadow: var(--shadow-sm);
+      position: relative;
+    }
+
+    .product-card:hover {
+      transform: translateY(-10px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .product-badge {
+      position: absolute;
+      top: 1rem;
+      left: 1rem;
+      background: var(--accent-gold);
+      color: var(--black);
+      padding: 0.25rem 0.75rem;
+      border-radius: 50px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      z-index: 2;
+    }
+
+    .product-image {
+      position: relative;
+      overflow: hidden;
+      height: 300px;
+      cursor: pointer;
+    }
+
+    .product-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: var(--transition);
+    }
+
+    .product-card:hover .product-image img {
+      transform: scale(1.1);
+    }
+
+    .product-quick-view {
+      position: absolute;
+      bottom: -50px;
+      left: 0;
+      right: 0;
+      background: rgba(0,0,0,0.8);
+      padding: 0.75rem;
+      text-align: center;
+      transition: var(--transition);
+      cursor: pointer;
+      color: white;
+    }
+
+    .product-card:hover .product-quick-view {
+      bottom: 0;
+    }
+
+    .product-info {
+      padding: 1.5rem;
+    }
+
+    .product-category {
+      font-size: 0.8rem;
+      color: var(--accent-gold);
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    .product-name {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .product-price {
+      color: var(--accent-gold);
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin: 0.5rem 0;
+    }
+
+    .product-rating {
+      margin: 0.5rem 0;
+    }
+
+    .product-rating i {
+      color: gold;
+    }
+
+    .add-to-cart {
+      background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-dark));
+      border: none;
+      padding: 12px;
+      border-radius: 50px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: var(--transition);
+      width: 100%;
+      margin-top: 1rem;
+    }
+
+    .add-to-cart:hover {
+      transform: scale(1.02);
+    }
+
+    /* Pagination Styles */
+    .pagination-section {
+      margin-top: 3rem;
+      text-align: center;
+    }
+
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .pagination-btn {
+      padding: 10px 16px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--glass-border);
+      color: var(--text-primary);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: var(--transition);
+      font-weight: 500;
+      min-width: 45px;
+    }
+
+    .pagination-btn:hover:not(:disabled) {
+      background: var(--accent-gold);
+      color: var(--black);
+      border-color: var(--accent-gold);
+      transform: translateY(-2px);
+    }
+
+    .pagination-btn.active {
+      background: var(--accent-gold);
+      color: var(--black);
+      border-color: var(--accent-gold);
+    }
+
+    .pagination-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .page-numbers {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .page-info {
+      margin-left: 1rem;
+      padding: 10px 16px;
+      background: var(--bg-secondary);
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    /* Modal Styles */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.8);
+      z-index: 2000;
+      overflow-y: auto;
+    }
+
+    .modal.active {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-content {
+      background: var(--bg-primary);
+      max-width: 900px;
+      width: 90%;
+      border-radius: 20px;
+      position: relative;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--text-primary);
+      z-index: 10;
+    }
+
+    .modal-body {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      padding: 2rem;
+    }
+
+    .modal-image img {
+      width: 100%;
+      border-radius: 15px;
+    }
+
+    .custom-options {
+      margin-top: 1.5rem;
+    }
+
+    .option-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .option-group label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .color-options {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .color-option {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: var(--transition);
+    }
+
+    .color-option.selected {
+      border-color: var(--accent-gold);
+      transform: scale(1.1);
+    }
+
+    .size-options {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .size-option {
+      width: 50px;
+      padding: 8px;
+      text-align: center;
+      border: 1px solid var(--glass-border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .size-option.selected {
+      background: var(--accent-gold);
+      color: var(--black);
+    }
+
+    .quantity-selector {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .quantity-selector button {
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--glass-border);
+      background: var(--bg-secondary);
+      cursor: pointer;
+      border-radius: 8px;
+    }
+
+    .custom-text-input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--glass-border);
+      border-radius: 8px;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+    }
+
+    /* Costume Designer Section */
+    .costume-designer {
+      padding: 4rem 0;
+      background: linear-gradient(135deg, var(--black), var(--dark-grey));
+      margin: 2rem 0;
+    }
+
+    .designer-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: center;
+    }
+
+    .designer-features {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+
+    .designer-feature {
+      text-align: center;
+      padding: 1.5rem;
+      background: rgba(255,255,255,0.1);
+      border-radius: 15px;
+      backdrop-filter: blur(10px);
+    }
+
+    .designer-feature i {
+      font-size: 2rem;
+      color: var(--accent-gold);
+      margin-bottom: 1rem;
+    }
+
+    /* Footer */
+    .footer {
+      background: var(--dark-grey);
+      color: var(--white);
+      padding: 3rem 0 1rem;
+      margin-top: 4rem;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .footer-bottom {
+      text-align: center;
+      padding-top: 2rem;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .footer a {
+      color: white;
+      text-decoration: none;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .mobile-menu-btn {
+        display: block;
+      }
+      
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: var(--bg-primary);
+        padding: 1rem;
+      }
+      
+      .nav-links.active {
+        display: block;
+      }
+      
+      .nav-links ul {
+        flex-direction: column;
+      }
+      
+      .modal-body {
+        grid-template-columns: 1fr;
+      }
+      
+      .designer-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .filters-container {
+        flex-direction: column;
+      }
+      
+      .products-grid {
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      }
+      
+      .pagination {
+        flex-wrap: wrap;
+      }
+      
+      .page-numbers {
+        order: 3;
+        margin-top: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-container">
+      <div class="logo">
+        <a href="index.html">AVERY DAVIS</a>
+        <span class="logo-accent">Textile</span>
+      </div>
+      <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
+      <nav class="nav-links" id="navLinks">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="products.html" class="active">Products</a></li>
+          <li><a href="cart.html">Cart <span id="cartCountBadge" class="cart-badge">0</span></a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><button id="darkModeToggle" class="dark-mode-btn"><i class="fas fa-moon"></i></button></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-header">
+      <div class="container">
+        <h1 class="page-title">Premium Textile Collection</h1>
+        <p class="page-subtitle">Discover our curated selection of luxury fabrics with custom options</p>
+      </div>
+    </section>
+
+    <!-- Advanced Filters -->
+    <section class="filters-section">
+      <div class="container filters-container">
+        <div class="filter-group" id="categoryFilters">
+          <button class="filter-btn active" data-category="All">All Products</button>
+          <button class="filter-btn" data-category="Cotton">Cotton</button>
+          <button class="filter-btn" data-category="Silk">Silk</button>
+          <button class="filter-btn" data-category="Linen">Linen</button>
+          <button class="filter-btn" data-category="Polyester">Polyester</button>
+          <button class="filter-btn" data-category="Costume">Costume</button>
+        </div>
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="Search products...">
+          <button class="filter-btn" onclick="searchProducts()"><i class="fas fa-search"></i></button>
+        </div>
+        <select id="sortSelect" class="sort-select">
+          <option value="default">Sort by: Featured</option>
+          <option value="price-low">Price: Low to High</option>
+          <option value="price-high">Price: High to Low</option>
+          <option value="name">Name: A to Z</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Products Grid -->
+    <section class="products-section">
+      <div class="container">
+        <div class="products-grid" id="productsGrid"></div>
+        
+        <!-- Pagination Section with Next/Previous Buttons -->
+        <div class="pagination-section" id="paginationSection">
+          <div class="pagination" id="pagination">
+            <!-- Pagination will be dynamically generated -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Costume Designer Section -->
+    <section class="costume-designer">
+      <div class="container designer-grid">
+        <div>
+          <h2 style="color: var(--accent-gold); font-size: 2rem; margin-bottom: 1rem;">Custom Costume Designer</h2>
+          <p style="color: var(--white); margin-bottom: 1.5rem;">Create your unique costume with our advanced design tools. Choose fabrics, colors, patterns, and add personalized details.</p>
+          <div class="designer-features">
+            <div class="designer-feature">
+              <i class="fas fa-palette"></i>
+              <h3>Color Customization</h3>
+              <p>Choose from 50+ premium colors</p>
+            </div>
+            <div class="designer-feature">
+              <i class="fas fa-ruler-combined"></i>
+              <h3>Size & Fit</h3>
+              <p>Custom measurements available</p>
+            </div>
+            <div class="designer-feature">
+              <i class="fas fa-tshirt"></i>
+              <h3>Pattern Design</h3>
+              <p>Create unique patterns</p>
+            </div>
+            <div class="designer-feature">
+              <i class="fas fa-embroidery-hoop"></i>
+              <h3>Embroidery</h3>
+              <p>Personalized monograms</p>
+            </div>
+          </div>
+          <button class="add-to-cart" style="margin-top: 2rem; width: auto; padding: 12px 32px;" onclick="openCustomDesigner()">Start Designing <i class="fas fa-arrow-right"></i></button>
+        </div>
+        <div>
+          <img src="https://images.unsplash.com/photo-1532453288672-3a27e9be9efd?w=500&h=400&fit=crop" alt="Custom Costume Design" style="width: 100%; border-radius: 20px;">
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal -->
+  <div class="modal" id="productModal">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div>
+        <h3>AVERY DAVIS</h3>
+        <p>Redefining textile luxury with sustainable elegance.</p>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <ul style="list-style: none;">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="products.html">Products</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <p><i class="fas fa-phone"></i> +94 112 345 678</p>
+        <p><i class="fas fa-envelope"></i> luxury@averydavis.com</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2025 AVERY DAVIS Textile. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    // ===== PRODUCT DATABASE =====
+    const products = [
+      { id: 1, name: "Egyptian Cotton Premium", category: "Cotton", price: 45.99, originalPrice: 65.99, image: "https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?w=400&h=300&fit=crop", rating: 4.8, reviews: 234, colors: ["#FFFFFF", "#F5F5DC", "#D4AF37", "#2C2C2C"], sizes: ["S", "M", "L", "XL"], inStock: true, featured: true },
+      { id: 2, name: "Mulberry Silk Charmeuse", category: "Silk", price: 89.99, originalPrice: 129.99, image: "https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?w=400&h=300&fit=crop", rating: 4.9, reviews: 189, colors: ["#FFB6C1", "#FF69B4", "#800080", "#FFFFFF"], sizes: ["S", "M", "L"], inStock: true, featured: true },
+      { id: 3, name: "Belgian Linen Natural", category: "Linen", price: 65.99, originalPrice: 85.99, image: "https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?w=400&h=300&fit=crop", rating: 4.7, reviews: 156, colors: ["#F5F5DC", "#DEB887", "#CD853F", "#8B4513"], sizes: ["S", "M", "L", "XL", "XXL"], inStock: true, featured: false },
+      { id: 4, name: "Premium Polyester Blend", category: "Polyester", price: 29.99, originalPrice: 49.99, image: "https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?w=400&h=300&fit=crop", rating: 4.5, reviews: 312, colors: ["#000000", "#808080", "#FFFFFF", "#4169E1"], sizes: ["S", "M", "L"], inStock: true, featured: false },
+      { id: 5, name: "Custom Wedding Gown Fabric", category: "Costume", price: 199.99, originalPrice: 299.99, image: "https://images.unsplash.com/photo-1532453288672-3a27e9be9efd?w=400&h=300&fit=crop", rating: 5.0, reviews: 89, colors: ["#FFFFFF", "#FFF0F5", "#F8F8FF", "#FFFAF0"], sizes: ["Custom"], inStock: true, featured: true },
+      { id: 6, name: "Designer Suit Fabric", category: "Costume", price: 159.99, originalPrice: 249.99, image: "https://images.unsplash.com/photo-1532453288672-3a27e9be9efd?w=400&h=300&fit=crop", rating: 4.9, reviews: 124, colors: ["#2C2C2C", "#4A4A4A", "#800000", "#1E3A8A"], sizes: ["Custom"], inStock: true, featured: true },
+      { id: 7, name: "Traditional Saree Silk", category: "Costume", price: 249.99, originalPrice: 399.99, image: "https://images.unsplash.com/photo-1532453288672-3a27e9be9efd?w=400&h=300&fit=crop", rating: 4.9, reviews: 267, colors: ["#FF4500", "#FF1493", "#DA70D6", "#FFD700"], sizes: ["Custom"], inStock: true, featured: true },
+      { id: 8, name: "Organic Cotton Jersey", category: "Cotton", price: 35.99, originalPrice: 55.99, image: "https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?w=400&h=300&fit=crop", rating: 4.6, reviews: 178, colors: ["#FFFFFF", "#F5F5DC", "#90EE90", "#87CEEB"], sizes: ["S", "M", "L", "XL"], inStock: true, featured: false },
+      { id: 9, name: "Luxury Velvet", category: "Polyester", price: 79.99, originalPrice: 119.99, image: "https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?w=400&h=300&fit=crop", rating: 4.8, reviews: 145, colors: ["#800080", "#4B0082", "#FF1493", "#DC143C"], sizes: ["S", "M", "L"], inStock: true, featured: false },
+      { id: 10, name: "Custom Embroidered Fabric", category: "Costume", price: 299.99, originalPrice: 449.99, image: "https://images.unsplash.com/photo-1532453288672-3a27e9be9efd?w=400&h=300&fit=crop", rating: 5.0, reviews: 67, colors: ["#FFFFFF", "#F8F8FF", "#FFFACD", "#E6E6FA"], sizes: ["Custom"], inStock: true, featured: true },
+      { id: 11, name: "Premium Silk Satin", category: "Silk", price: 109.99, originalPrice: 159.99, image: "https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?w=400&h=300&fit=crop", rating: 4.8, reviews: 98, colors: ["#FF69B4", "#FF1493", "#C71585", "#DB7093"], sizes: ["S", "M", "L"], inStock: true, featured: false },
+      { id: 12, name: "Bamboo Cotton Blend", category: "Cotton", price: 55.99, originalPrice: 75.99, image: "https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?w=400&h=300&fit=crop", rating: 4.7, reviews: 112, colors: ["#F5F5DC", "#E8F0F2", "#C0D9D9", "#A9C9C9"], sizes: ["S", "M", "L", "XL"], inStock: true, featured: false }
+    ];
+
+    // Pagination Settings
+    const ITEMS_PER_PAGE = 6;
+    let currentPage = 1;
+    let filteredProducts = [...products];
+    let currentCategory = "All";
+    let currentSearch = "";
+    let currentSort = "default";
+
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+    // ===== DISPLAY PRODUCTS WITH PAGINATION =====
+    function displayProducts() {
+      // Apply filters
+      let filtered = [...products];
+      
+      if (currentCategory !== "All") {
+        filtered = filtered.filter(p => p.category === currentCategory);
+      }
+      
+      if (currentSearch) {
+        filtered = filtered.filter(p => p.name.toLowerCase().includes(currentSearch.toLowerCase()));
+      }
+      
+      // Apply sorting
+      if (currentSort === "price-low") {
+        filtered.sort((a, b) => a.price - b.price);
+      } else if (currentSort === "price-high") {
+        filtered.sort((a, b) => b.price - a.price);
+      } else if (currentSort === "name") {
+        filtered.sort((a, b) => a.name.localeCompare(b.name));
+      }
+      
+      filteredProducts = filtered;
+      
+      // Calculate pagination
+      const totalItems = filteredProducts.length;
+      const totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE);
+      
+      // Ensure current page is valid
+      if (currentPage > totalPages && totalPages > 0) {
+        currentPage = totalPages;
+      }
+      if (currentPage < 1) {
+        currentPage = 1;
+      }
+      
+      // Get products for current page
+      const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+      const endIndex = startIndex + ITEMS_PER_PAGE;
+      const productsToShow = filteredProducts.slice(startIndex, endIndex);
+      
+      // Display products
+      const grid = document.getElementById('productsGrid');
+      if (grid) {
+        if (productsToShow.length === 0) {
+          grid.innerHTML = '<div style="text-align: center; grid-column: 1/-1; padding: 3rem;"><i class="fas fa-search" style="font-size: 3rem; color: var(--accent-gold);"></i><h3>No products found</h3><p>Try adjusting your filters or search terms.</p></div>';
+        } else {
+          grid.innerHTML = productsToShow.map(product => `
+            <div class="product-card">
+              ${product.featured ? '<div class="product-badge">Featured</div>' : ''}
+              <div class="product-image" onclick="openProductModal(${product.id})">
+                <img src="${product.image}" alt="${product.name}">
+                <div class="product-quick-view">Quick View</div>
+              </div>
+              <div class="product-info">
+                <div class="product-category">${product.category}</div>
+                <h3 class="product-name">${product.name}</h3>
+                <div class="product-rating">
+                  ${Array(5).fill().map((_, i) => `<i class="fas fa-star${i < Math.floor(product.rating) ? '' : '-o'}"></i>`).join('')}
+                  <span style="font-size: 0.8rem;">(${product.reviews})</span>
+                </div>
+                <div class="product-price">
+                  $${product.price.toFixed(2)}
+                  ${product.originalPrice ? `<span style="text-decoration: line-through; font-size: 0.9rem; color: gray; margin-left: 0.5rem;">$${product.originalPrice.toFixed(2)}</span>` : ''}
+                </div>
+                <button class="add-to-cart" onclick="addToCartWithOptions(${product.id})">
+                  <i class="fas fa-shopping-cart"></i> Add to Cart
+                </button>
+              </div>
+            </div>
+          `).join('');
+        }
+      }
+      
+      // Update pagination UI
+      updatePagination(totalPages, totalItems);
+    }
+    
+    // ===== UPDATE PAGINATION UI =====
+    function updatePagination(totalPages, totalItems) {
+      const paginationDiv = document.getElementById('pagination');
+      if (!paginationDiv) return;
+      
+      if (totalPages <= 1 && totalItems > 0) {
+        paginationDiv.innerHTML = `
+          <div class="page-info">
+            Showing all ${totalItems} products
+          </div>
+        `;
+        return;
+      }
+      
+      if (totalItems === 0) {
+        paginationDiv.innerHTML = '';
+        return;
+      }
+      
+      const startItem = (currentPage - 1) * ITEMS_PER_PAGE + 1;
+      const endItem = Math.min(currentPage * ITEMS_PER_PAGE, totalItems);
+      
+      let paginationHTML = `
+        <button class="pagination-btn" onclick="goToPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>
+          <i class="fas fa-chevron-left"></i> Previous
+        </button>
+        <div class="page-numbers">
+      `;
+      
+      // Calculate page numbers to show
+      let startPage = Math.max(1, currentPage - 2);
+      let endPage = Math.min(totalPages, currentPage + 2);
+      
+      if (startPage > 1) {
+        paginationHTML += `<button class="pagination-btn" onclick="goToPage(1)">1</button>`;
+        if (startPage > 2) {
+          paginationHTML += `<span class="pagination-btn" style="cursor: default;">...</span>`;
+        }
+      }
+      
+      for (let i = startPage; i <= endPage; i++) {
+        paginationHTML += `
+          <button class="pagination-btn ${currentPage === i ? 'active' : ''}" onclick="goToPage(${i})">
+            ${i}
+          </button>
+        `;
+      }
+      
+      if (endPage < totalPages) {
+        if (endPage < totalPages - 1) {
+          paginationHTML += `<span class="pagination-btn" style="cursor: default;">...</span>`;
+        }
+        paginationHTML += `<button class="pagination-btn" onclick="goToPage(${totalPages})">${totalPages}</button>`;
+      }
+      
+      paginationHTML += `
+        </div>
+        <button class="pagination-btn" onclick="goToPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>
+          Next <i class="fas fa-chevron-right"></i>
+        </button>
+        <div class="page-info">
+          Showing ${startItem}-${endItem} of ${totalItems} products
+        </div>
+      `;
+      
+      paginationDiv.innerHTML = paginationHTML;
+    }
+    
+    // ===== GO TO SPECIFIC PAGE =====
+    function goToPage(page) {
+      const totalPages = Math.ceil(filteredProducts.length / ITEMS_PER_PAGE);
+      if (page >= 1 && page <= totalPages) {
+        currentPage = page;
+        displayProducts();
+        // Scroll to top of products section
+        document.querySelector('.products-section').scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+    
+    // ===== PREVIOUS PAGE =====
+    function previousPage() {
+      if (currentPage > 1) {
+        goToPage(currentPage - 1);
+      }
+    }
+    
+    // ===== NEXT PAGE =====
+    function nextPage() {
+      const totalPages = Math.ceil(filteredProducts.length / ITEMS_PER_PAGE);
+      if (currentPage < totalPages) {
+        goToPage(currentPage + 1);
+      }
+    }
+    
+    // ===== OPEN PRODUCT MODAL =====
+    function openProductModal(productId) {
+      const product = products.find(p => p.id === productId);
+      if (!product) return;
+      
+      const modal = document.getElementById('productModal');
+      const modalBody = document.getElementById('modalBody');
+      
+      modalBody.innerHTML = `
+        <div class="modal-image">
+          <img src="${product.image}" alt="${product.name}">
+        </div>
+        <div>
+          <h2>${product.name}</h2>
+          <div class="product-rating">
+            ${Array(5).fill().map((_, i) => `<i class="fas fa-star${i < Math.floor(product.rating) ? '' : '-o'}"></i>`).join('')}
+            <span>${product.reviews} reviews</span>
+          </div>
+          <div class="product-price" style="font-size: 2rem; margin: 1rem 0;">
+            $${product.price.toFixed(2)}
+            ${product.originalPrice ? `<span style="text-decoration: line-through; font-size: 1.2rem; margin-left: 1rem;">$${product.originalPrice.toFixed(2)}</span>` : ''}
+          </div>
+          <p>${product.name} - Premium quality fabric perfect for your projects.</p>
+          
+          <div class="custom-options">
+            <h3>Customize Your Product</h3>
+            <div class="option-group">
+              <label>Select Color</label>
+              <div class="color-options" id="colorOptions">
+                ${product.colors.map(color => `
+                  <div class="color-option" style="background: ${color};" onclick="selectColor(this, '${color}')"></div>
+                `).join('')}
+              </div>
+            </div>
+            
+            <div class="option-group">
+              <label>Select Size</label>
+              <div class="size-options" id="sizeOptions">
+                ${product.sizes.map(size => `
+                  <div class="size-option" onclick="selectSize(this, '${size}')">${size}</div>
+                `).join('')}
+              </div>
+            </div>
+            
+            ${product.category === "Costume" ? `
+              <div class="option-group">
+                <label>Custom Measurements (inches)</label>
+                <input type="text" id="customMeasurements" placeholder="Chest, Waist, Hips, Length..." class="custom-text-input">
+              </div>
+              
+              <div class="option-group">
+                <label>Embroidery Text (Optional)</label>
+                <input type="text" id="embroideryText" placeholder="Enter text for embroidery" class="custom-text-input">
+              </div>
+            ` : ''}
+          </div>
+          
+          <div class="option-group">
+            <label>Quantity</label>
+            <div class="quantity-selector">
+              <button onclick="decrementQuantity()">-</button>
+              <span id="quantityValue" style="min-width: 50px; text-align: center;">1</span>
+              <button onclick="incrementQuantity()">+</button>
+            </div>
+          </div>
+          
+          <button class="add-to-cart" onclick="addCustomToCart(${product.id})" style="margin-top: 1.5rem;">
+            Add to Cart with Custom Options
+          </button>
+        </div>
+      `;
+      
+      modal.classList.add('active');
+      
+      window.currentCustomProduct = product;
+      window.selectedColor = product.colors ? product.colors[0] : null;
+      window.selectedSize = product.sizes ? product.sizes[0] : null;
+      window.quantity = 1;
+      
+      document.getElementById('quantityValue').textContent = window.quantity;
+    }
+    
+    function selectColor(element, color) {
+      document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('selected'));
+      element.classList.add('selected');
+      window.selectedColor = color;
+    }
+    
+    function selectSize(element, size) {
+      document.querySelectorAll('.size-option').forEach(opt => opt.classList.remove('selected'));
+      element.classList.add('selected');
+      window.selectedSize = size;
+    }
+    
+    function decrementQuantity() {
+      if (window.quantity > 1) {
+        window.quantity--;
+        document.getElementById('quantityValue').textContent = window.quantity;
+      }
+    }
+    
+    function incrementQuantity() {
+      window.quantity++;
+      document.getElementById('quantityValue').textContent = window.quantity;
+    }
+    
+    function addCustomToCart(productId) {
+      const product = products.find(p => p.id === productId);
+      if (!product) return;
+      
+      const customOptions = {};
+      customOptions.color = window.selectedColor || product.colors[0];
+      customOptions.size = window.selectedSize || product.sizes[0];
+      if (product.category === "Costume") {
+        customOptions.measurements = document.getElementById('customMeasurements')?.value || 'Standard';
+        customOptions.embroidery = document.getElementById('embroideryText')?.value || '';
+      }
+      
+      const cartItem = {
+        ...product,
+        quantity: window.quantity,
+        customOptions: customOptions,
+        totalPrice: product.price * window.quantity
+      };
+      
+      const existingItem = cart.find(item => 
+        item.id === productId && 
+        JSON.stringify(item.customOptions) === JSON.stringify(customOptions)
+      );
+      
+      if (existingItem) {
+        existingItem.quantity += window.quantity;
+        existingItem.totalPrice = existingItem.price * existingItem.quantity;
+      } else {
+        cart.push(cartItem);
+      }
+      
+      localStorage.setItem('cart', JSON.stringify(cart));
+      updateCartBadge();
+      showNotification(`${product.name} added to cart with custom options!`, 'success');
+      closeModal();
+    }
+    
+    function addToCartWithOptions(productId) {
+      openProductModal(productId);
+    }
+    
+    function updateCartBadge() {
+      const badge = document.getElementById('cartCountBadge');
+      if (badge) {
+        const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+        badge.textContent = totalItems;
+      }
+    }
+    
+    function closeModal() {
+      document.getElementById('productModal').classList.remove('active');
+    }
+    
+    function openCustomDesigner() {
+      alert("Custom Costume Designer: Upload your design, choose fabrics, colors, and get a personalized quote. Our team will contact you within 24 hours!");
+    }
+    
+    function searchProducts() {
+      currentSearch = document.getElementById('searchInput').value;
+      currentPage = 1;
+      displayProducts();
+    }
+    
+    function showNotification(message, type) {
+      const notification = document.createElement('div');
+      notification.style.cssText = `
+        position: fixed;
+        top: 100px;
+        right: 20px;
+        background: ${type === 'success' ? '#00C851' : '#ff4444'};
+        color: white;
+        padding: 1rem;
+        border-radius: 10px;
+        z-index: 3000;
+        animation: slideIn 0.3s ease;
+      `;
+      notification.innerHTML = `<i class="fas fa-check-circle"></i> ${message}`;
+      document.body.appendChild(notification);
+      setTimeout(() => notification.remove(), 3000);
+    }
+    
+    // ===== FILTERS AND SORT =====
+    function initFilters() {
+      const filterBtns = document.querySelectorAll('.filter-btn');
+      filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          filterBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentCategory = btn.getAttribute('data-category');
+          currentPage = 1;
+          displayProducts();
+        });
+      });
+      
+      const sortSelect = document.getElementById('sortSelect');
+      sortSelect.addEventListener('change', (e) => {
+        currentSort = e.target.value;
+        currentPage = 1;
+        displayProducts();
+      });
+    }
+    
+    // ===== DARK MODE =====
+    function initDarkMode() {
+      const toggle = document.getElementById('darkModeToggle');
+      const savedTheme = localStorage.getItem('theme');
+      
+      if (savedTheme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        toggle.innerHTML = '<i class="fas fa-sun"></i>';
+      }
+      
+      toggle.addEventListener('click', () => {
+        const currentTheme = document.documentElement.getAttribute('data-theme');
+        if (currentTheme === 'dark') {
+          document.documentElement.removeAttribute('data-theme');
+          localStorage.setItem('theme', 'light');
+          toggle.innerHTML = '<i class="fas fa-moon"></i>';
+        } else {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          localStorage.setItem('theme', 'dark');
+          toggle.innerHTML = '<i class="fas fa-sun"></i>';
+        }
+      });
+    }
+    
+    function initMobileMenu() {
+      const menuBtn = document.getElementById('mobileMenuBtn');
+      const navLinks = document.getElementById('navLinks');
+      menuBtn.addEventListener('click', () => navLinks.classList.toggle('active'));
+    }
+    
+    // Make functions global
+    window.openProductModal = openProductModal;
+    window.addToCartWithOptions = addToCartWithOptions;
+    window.closeModal = closeModal;
+    window.selectColor = selectColor;
+    window.selectSize = selectSize;
+    window.decrementQuantity = decrementQuantity;
+    window.incrementQuantity = incrementQuantity;
+    window.addCustomToCart = addCustomToCart;
+    window.openCustomDesigner = openCustomDesigner;
+    window.searchProducts = searchProducts;
+    window.goToPage = goToPage;
+    window.previousPage = previousPage;
+    window.nextPage = nextPage;
+    
+    document.addEventListener('DOMContentLoaded', () => {
+      displayProducts();
+      initFilters();
+      initDarkMode();
+      initMobileMenu();
+      updateCartBadge();
+    });
+  </script>
+</body>
+</html>

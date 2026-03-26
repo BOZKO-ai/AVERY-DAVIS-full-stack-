@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Services by AVERY DAVIS — sourcing, custom orders, and partnerships." />
+    <title>AVERY DAVIS | Services</title>
+    <link rel="stylesheet" href="./theme.css" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="siteHeader">
+      <div class="container headerInner">
+        <a class="brand" href="index.html" aria-label="Go to home">
+          <span class="brandMark" aria-hidden="true"></span>
+          <span class="brandText">AVERY DAVIS</span>
+        </a>
+
+        <button id="navToggle" class="iconButton navToggle" aria-label="Open menu" aria-expanded="false">
+          Menu
+        </button>
+
+        <nav id="nav" class="nav" aria-label="Primary">
+          <a class="navLink" href="index.html">Home</a>
+          <a class="navLink" href="products.html">Products</a>
+          <a class="navLink" href="services.html">Services</a>
+          <a class="navLink" href="about.html">About</a>
+          <a class="navLink" href="contact.html">Contact</a>
+          <a class="navLink navLinkCart" href="cart.html">
+            Cart <span class="badge" id="cartBadge">0</span>
+          </a>
+        </nav>
+
+        <div class="headerActions">
+          <button id="themeToggle" class="iconButton" type="button">
+            <span class="themeText">Theme</span>
+          </button>
+          <div class="userMenu">
+            <span id="userName" class="userName"></span>
+            <span id="authLinks">
+              <a class="btn btn--ghost" href="login.html">Login</a>
+              <a class="btn" href="register.html">Register</a>
+            </span>
+            <button id="logoutBtn" class="btn btn--ghost" type="button" style="display: none">Logout</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="pageContent">
+      <div class="container">
+        <section class="card hero">
+          <span class="badge">Services</span>
+          <h1>Premium textile services for modern brands.</h1>
+          <p>From sourcing to custom orders, we help you deliver consistent, luxury-grade textiles at scale.</p>
+          <div class="formActions">
+            <a class="btn" href="contact.html">Request a quote</a>
+            <a class="btn btn--ghost" href="products.html">Browse products</a>
+          </div>
+        </section>
+
+        <div class="sectionTitle">
+          <h2 style="margin: 0">What we offer</h2>
+          <span class="muted">Simple • Reliable • Fast</span>
+        </div>
+
+        <section class="productGrid" style="grid-template-columns: repeat(3, 1fr)">
+          <div class="card" style="padding: 16px">
+            <div class="badge">Sourcing</div>
+            <h3 style="margin: 10px 0 6px">Material sourcing</h3>
+            <p class="muted" style="margin: 0">Access curated suppliers and consistent fabric runs.</p>
+          </div>
+          <div class="card" style="padding: 16px">
+            <div class="badge">Custom</div>
+            <h3 style="margin: 10px 0 6px">Custom orders</h3>
+            <p class="muted" style="margin: 0">Tailor fabric requirements to your brand’s specs.</p>
+          </div>
+          <div class="card" style="padding: 16px">
+            <div class="badge">Wholesale</div>
+            <h3 style="margin: 10px 0 6px">Partnerships</h3>
+            <p class="muted" style="margin: 0">Wholesale pricing and support for growing businesses.</p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="siteFooter">
+      <div class="container muted" style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap">
+        <div>© <span id="year"></span> AVERY DAVIS</div>
+        <div>Services • Support</div>
+      </div>
+    </footer>
+
+    <script type="module">
+      import './js/site.js';
+      document.getElementById('year').textContent = String(new Date().getFullYear());
+    </script>
+  </body>
+</html>
+

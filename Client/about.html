@@ -1,0 +1,1242 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="Learn about AVERY DAVIS — premium luxury textile solutions since 1985. Discover our story, values, and commitment to craftsmanship."
+    />
+    <title>AVERY DAVIS | About</title>
+    <link rel="stylesheet" href="./theme.css" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="siteHeader">
+      <div class="container headerInner">
+        <a class="brand" href="index.html" aria-label="Go to home">
+          <span class="brandMark" aria-hidden="true"></span>
+          <span class="brandText">AVERY DAVIS</span>
+        </a>
+
+        <button id="navToggle" class="iconButton navToggle" aria-label="Open menu" aria-expanded="false">
+          Menu
+        </button>
+
+        <nav id="nav" class="nav" aria-label="Primary">
+          <a class="navLink" href="index.html">Home</a>
+          <a class="navLink" href="products.html">Products</a>
+          <a class="navLink" href="services.html">Services</a>
+          <a class="navLink" href="about.html">About</a>
+          <a class="navLink" href="contact.html">Contact</a>
+          <a class="navLink navLinkCart" href="cart.html">
+            Cart <span class="badge" id="cartBadge">0</span>
+          </a>
+        </nav>
+
+        <div class="headerActions">
+          <button id="themeToggle" class="iconButton" type="button">
+            <span class="themeText">Theme</span>
+          </button>
+          <div class="userMenu">
+            <span id="userName" class="userName"></span>
+            <span id="authLinks">
+              <a class="btn btn--ghost" href="login.html">Login</a>
+              <a class="btn" href="register.html">Register</a>
+            </span>
+            <button id="logoutBtn" class="btn btn--ghost" type="button" style="display: none">Logout</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="pageContent">
+      <div class="container">
+        <section class="card hero">
+          <span class="badge">Since 1985</span>
+          <h1>Crafted luxury textiles, built on trust.</h1>
+          <p>
+            AVERY DAVIS delivers premium fabrics that balance tradition and innovation — designed for brands that care
+            about quality, consistency, and a refined finish.
+          </p>
+          <div class="formActions">
+            <a class="btn" href="products.html">Explore products</a>
+            <a class="btn btn--ghost" href="contact.html">Contact us</a>
+          </div>
+        </section>
+
+        <div style="height: 18px"></div>
+
+        <section class="grid2">
+          <div class="card" style="padding: 18px">
+            <h2 style="margin: 0 0 10px">Our mission</h2>
+            <p class="muted" style="margin: 0">
+              Deliver exceptional textiles through reliable sourcing, careful finishing, and a customer-first experience.
+              Every order is treated like a long-term relationship.
+            </p>
+          </div>
+          <div class="card" style="padding: 18px">
+            <h2 style="margin: 0 0 10px">Our promise</h2>
+            <p class="muted" style="margin: 0">
+              Premium quality, transparent pricing, and consistent service — backed by a modern platform that makes
+              shopping fast and simple.
+            </p>
+          </div>
+        </section>
+
+        <div class="sectionTitle">
+          <h2 style="margin: 0">Core values</h2>
+          <span class="muted">Quality • Sustainability • Innovation</span>
+        </div>
+
+        <section class="productGrid" style="grid-template-columns: repeat(3, 1fr)">
+          <div class="card" style="padding: 16px">
+            <div class="badge">Quality</div>
+            <h3 style="margin: 10px 0 6px">High standards</h3>
+            <p class="muted" style="margin: 0">Consistency in every yard, with careful material selection and finishing.</p>
+          </div>
+          <div class="card" style="padding: 16px">
+            <div class="badge">Sustainability</div>
+            <h3 style="margin: 10px 0 6px">Responsible sourcing</h3>
+            <p class="muted" style="margin: 0">Thoughtful processes that reduce waste and support long-term impact.</p>
+          </div>
+          <div class="card" style="padding: 16px">
+            <div class="badge">Service</div>
+            <h3 style="margin: 10px 0 6px">Customer-first</h3>
+            <p class="muted" style="margin: 0">Fast support, clear policies, and a smooth, modern shopping experience.</p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="siteFooter">
+      <div class="container muted" style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap">
+        <div>© <span id="year"></span> AVERY DAVIS</div>
+        <div>Black • White • Gold</div>
+      </div>
+    </footer>
+
+    <script type="module">
+      import './js/site.js';
+      document.getElementById('year').textContent = String(new Date().getFullYear());
+    </script>
+  </body>
+</html>
+
+    [data-theme="dark"] {
+      --bg-primary: #0D0D0D;
+      --bg-secondary: #1A1A1A;
+      --text-primary: #FFFFFF;
+      --text-secondary: #E0E0E0;
+      --glass-bg: rgba(0, 0, 0, 0.3);
+      --glass-border: rgba(255, 255, 255, 0.1);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 5px 20px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      transition: var(--transition);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* ===== NAVBAR ===== */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: var(--bg-primary);
+      backdrop-filter: blur(10px);
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .nav-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 20px;
+    }
+
+    .logo a {
+      font-size: 1.8rem;
+      font-weight: 700;
+      text-decoration: none;
+      color: var(--accent-gold);
+      letter-spacing: -0.5px;
+    }
+
+    .logo-accent {
+      color: var(--text-primary);
+      font-weight: 400;
+    }
+
+    .nav-links ul {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+      align-items: center;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-primary);
+      font-weight: 500;
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--accent-gold);
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -5px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--accent-gold);
+      transition: var(--transition);
+    }
+
+    .nav-links a:hover::after,
+    .nav-links a.active::after {
+      width: 100%;
+    }
+
+    .cart-badge {
+      background: var(--accent-gold);
+      color: var(--black);
+      border-radius: 50%;
+      padding: 2px 6px;
+      font-size: 0.75rem;
+      margin-left: 5px;
+      font-weight: bold;
+    }
+
+    .dark-mode-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1.2rem;
+      color: var(--text-primary);
+      transition: var(--transition);
+      padding: 8px;
+      border-radius: 50%;
+    }
+
+    .dark-mode-btn:hover {
+      background: var(--glass-bg);
+      transform: rotate(15deg);
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--text-primary);
+    }
+
+    /* ===== PAGE HEADER ===== */
+    .page-header {
+      background: linear-gradient(135deg, var(--black), var(--dark-grey));
+      padding: 6rem 0 4rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .page-header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('https://images.unsplash.com/photo-1532453288672-3a27e9be9efd?w=1920&h=400&fit=crop') center/cover;
+      opacity: 0.2;
+    }
+
+    .page-header-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .page-title {
+      font-size: 3rem;
+      color: var(--white);
+      margin-bottom: 1rem;
+    }
+
+    .page-subtitle {
+      color: var(--accent-gold);
+      font-size: 1.2rem;
+    }
+
+    /* ===== ABOUT HERO ===== */
+    .about-hero {
+      padding: 5rem 0;
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+    }
+
+    .about-text h2 {
+      font-size: 2.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .about-text p {
+      margin-bottom: 1.5rem;
+      color: var(--text-secondary);
+    }
+
+    .about-image {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .about-image img {
+      width: 100%;
+      height: auto;
+      transition: var(--transition);
+    }
+
+    .about-image:hover img {
+      transform: scale(1.05);
+    }
+
+    .experience-badge {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      background: var(--accent-gold);
+      color: var(--black);
+      padding: 1rem;
+      border-radius: 15px;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    /* ===== VISION & MISSION ===== */
+    .vision-mission {
+      padding: 5rem 0;
+      background: var(--bg-secondary);
+    }
+
+    .vm-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+    }
+
+    .vm-card {
+      background: var(--bg-primary);
+      padding: 3rem;
+      border-radius: 20px;
+      text-align: center;
+      transition: var(--transition);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .vm-card:hover {
+      transform: translateY(-10px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .vm-icon {
+      font-size: 3rem;
+      color: var(--accent-gold);
+      margin-bottom: 1.5rem;
+    }
+
+    .vm-card h3 {
+      font-size: 1.8rem;
+      margin-bottom: 1rem;
+    }
+
+    /* ===== VALUES SECTION ===== */
+    .values-section {
+      padding: 5rem 0;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .gold-line {
+      width: 80px;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent-gold), transparent);
+      margin: 0 auto 3rem;
+    }
+
+    .values-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+    }
+
+    .value-card {
+      text-align: center;
+      padding: 2rem;
+      background: var(--bg-secondary);
+      border-radius: 20px;
+      transition: var(--transition);
+    }
+
+    .value-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .value-icon {
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-dark));
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem;
+      font-size: 2rem;
+      color: var(--black);
+    }
+
+    /* ===== MILESTONE TIMELINE ===== */
+    .timeline-section {
+      padding: 5rem 0;
+      background: var(--bg-secondary);
+    }
+
+    .timeline {
+      position: relative;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 2px;
+      height: 100%;
+      background: var(--accent-gold);
+    }
+
+    .timeline-item {
+      margin-bottom: 3rem;
+      position: relative;
+    }
+
+    .timeline-content {
+      width: calc(50% - 30px);
+      padding: 1.5rem;
+      background: var(--bg-primary);
+      border-radius: 15px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+    }
+
+    .timeline-item:nth-child(odd) .timeline-content {
+      margin-left: auto;
+    }
+
+    .timeline-year {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: var(--accent-gold);
+      margin-bottom: 0.5rem;
+    }
+
+    .timeline-dot {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 20px;
+      height: 20px;
+      background: var(--accent-gold);
+      border-radius: 50%;
+      top: 20px;
+    }
+
+    /* ===== TEAM SECTION ===== */
+    .team-section {
+      padding: 5rem 0;
+    }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+    }
+
+    .team-card {
+      text-align: center;
+      background: var(--bg-secondary);
+      border-radius: 20px;
+      overflow: hidden;
+      transition: var(--transition);
+    }
+
+    .team-card:hover {
+      transform: translateY(-10px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .team-image {
+      width: 100%;
+      height: 300px;
+      overflow: hidden;
+    }
+
+    .team-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: var(--transition);
+    }
+
+    .team-card:hover .team-image img {
+      transform: scale(1.1);
+    }
+
+    .team-info {
+      padding: 1.5rem;
+    }
+
+    .team-name {
+      font-size: 1.3rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .team-role {
+      color: var(--accent-gold);
+      margin-bottom: 1rem;
+    }
+
+    /* ===== SOCIAL & APP DOWNLOAD SECTION ===== */
+    .social-app-section {
+      padding: 5rem 0;
+      background: linear-gradient(135deg, var(--black), var(--dark-grey));
+      position: relative;
+      overflow: hidden;
+    }
+
+    .social-app-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: center;
+    }
+
+    .social-links-container h3,
+    .app-download-container h3 {
+      font-size: 2rem;
+      color: var(--white);
+      margin-bottom: 1rem;
+    }
+
+    .social-links-container p,
+    .app-download-container p {
+      color: rgba(255,255,255,0.8);
+      margin-bottom: 2rem;
+    }
+
+    .social-buttons {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .social-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 24px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 50px;
+      color: var(--white);
+      text-decoration: none;
+      transition: var(--transition);
+      backdrop-filter: blur(10px);
+    }
+
+    .social-btn:hover {
+      background: var(--accent-gold);
+      color: var(--black);
+      transform: translateY(-3px);
+    }
+
+    .social-btn i {
+      font-size: 1.3rem;
+    }
+
+    .app-buttons {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .app-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 24px;
+      background: var(--white);
+      border-radius: 15px;
+      color: var(--black);
+      text-decoration: none;
+      transition: var(--transition);
+      font-weight: 600;
+    }
+
+    .app-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(212,175,55,0.3);
+    }
+
+    .app-btn i {
+      font-size: 2rem;
+    }
+
+    .app-btn span {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-btn small {
+      font-size: 0.7rem;
+      font-weight: normal;
+    }
+
+    .instagram-feed {
+      margin-top: 3rem;
+    }
+
+    .instagram-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .instagram-grid img {
+      width: 100%;
+      border-radius: 15px;
+      transition: var(--transition);
+      cursor: pointer;
+    }
+
+    .instagram-grid img:hover {
+      transform: scale(1.05);
+    }
+
+    /* ===== STATISTICS ===== */
+    .stats-about {
+      padding: 5rem 0;
+      background: var(--bg-secondary);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 2rem;
+      text-align: center;
+    }
+
+    .stat-item h3 {
+      font-size: 2.5rem;
+      color: var(--accent-gold);
+      margin-bottom: 0.5rem;
+    }
+
+    /* ===== FOOTER ===== */
+    .footer {
+      background: var(--dark-grey);
+      color: var(--white);
+      padding: 3rem 0 1rem;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .footer a {
+      color: var(--white);
+      text-decoration: none;
+      transition: var(--transition);
+    }
+
+    .footer a:hover {
+      color: var(--accent-gold);
+    }
+
+    .footer-bottom {
+      text-align: center;
+      padding-top: 2rem;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      .mobile-menu-btn {
+        display: block;
+      }
+      
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: var(--bg-primary);
+        padding: 1rem;
+        box-shadow: var(--shadow-md);
+      }
+      
+      .nav-links.active {
+        display: block;
+      }
+      
+      .nav-links ul {
+        flex-direction: column;
+        gap: 1rem;
+      }
+      
+      .about-grid,
+      .vm-grid,
+      .social-app-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .timeline::before {
+        left: 30px;
+      }
+      
+      .timeline-content {
+        width: calc(100% - 60px);
+        margin-left: 60px !important;
+      }
+      
+      .timeline-dot {
+        left: 30px;
+      }
+      
+      .page-title {
+        font-size: 2rem;
+      }
+      
+      .instagram-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Navigation Bar -->
+  <header class="navbar" id="navbar">
+    <div class="container nav-container">
+      <div class="logo">
+        <a href="index.html">AVERY DAVIS</a>
+        <span class="logo-accent">Textile</span>
+      </div>
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">
+        <i class="fas fa-bars"></i>
+      </button>
+      <nav class="nav-links" id="navLinks">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html" class="active">About</a></li>
+          <li><a href="products.html">Products</a></li>
+          <li><a href="cart.html">Cart <span id="cartCountBadge" class="cart-badge">0</span></a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><button id="darkModeToggle" class="dark-mode-btn"><i class="fas fa-moon"></i></button></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Page Header -->
+    <section class="page-header">
+      <div class="container page-header-content">
+        <h1 class="page-title">About AVERY DAVIS</h1>
+        <p class="page-subtitle">Crafting Excellence Since 1985</p>
+      </div>
+    </section>
+
+    <!-- About Hero Section -->
+    <section class="about-hero">
+      <div class="container">
+        <div class="about-grid">
+          <div class="about-text">
+            <h2>Weaving Dreams into <span class="gold-text" style="color: var(--accent-gold);">Fabric</span></h2>
+            <p>AVERY DAVIS Textile is a name synonymous with luxury, quality, and innovation in the textile industry. Established in 1985, we have been at the forefront of providing premium textile solutions to discerning clients worldwide.</p>
+            <p>Our journey began with a simple vision: to create textiles that not only meet but exceed the expectations of the most demanding designers and brands. Today, we stand as a testament to that commitment, offering an exquisite range of fabrics that combine traditional craftsmanship with modern technology.</p>
+            <p>From the lush cotton fields of Egypt to the silk farms of China, we source only the finest raw materials, ensuring every yard of fabric tells a story of elegance and durability.</p>
+          </div>
+          <div class="about-image">
+            <img src="https://images.unsplash.com/photo-1532453288672-3a27e9be9efd?w=600&h=500&fit=crop" alt="AVERY DAVIS Textile Craftsmanship">
+            <div class="experience-badge">
+              <strong>40+ Years</strong><br>
+              of Excellence
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Vision & Mission -->
+    <section class="vision-mission">
+      <div class="container">
+        <div class="vm-grid">
+          <div class="vm-card">
+            <div class="vm-icon">
+              <i class="fas fa-eye"></i>
+            </div>
+            <h3>Our Vision</h3>
+            <p>To be the world's most trusted luxury textile brand, setting new standards of excellence in fabric innovation, sustainability, and design, while empowering creators to bring their visions to life.</p>
+          </div>
+          <div class="vm-card">
+            <div class="vm-icon">
+              <i class="fas fa-bullseye"></i>
+            </div>
+            <h3>Our Mission</h3>
+            <p>To deliver exceptional quality textiles through sustainable practices, innovative technology, and unwavering commitment to craftsmanship, while fostering lasting relationships with our global community.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Values -->
+    <section class="values-section">
+      <div class="container">
+        <h2 class="section-title">Our Core Values</h2>
+        <div class="gold-line"></div>
+        <div class="values-grid">
+          <div class="value-card">
+            <div class="value-icon"><i class="fas fa-gem"></i></div>
+            <h3>Quality Excellence</h3>
+            <p>Uncompromising commitment to the highest standards in every thread we produce.</p>
+          </div>
+          <div class="value-card">
+            <div class="value-icon"><i class="fas fa-leaf"></i></div>
+            <h3>Sustainability</h3>
+            <p>Eco-friendly practices and ethically sourced materials for a better tomorrow.</p>
+          </div>
+          <div class="value-card">
+            <div class="value-icon"><i class="fas fa-lightbulb"></i></div>
+            <h3>Innovation</h3>
+            <p>Constantly pushing boundaries with cutting-edge textile technology.</p>
+          </div>
+          <div class="value-card">
+            <div class="value-icon"><i class="fas fa-heart"></i></div>
+            <h3>Customer First</h3>
+            <p>Dedicated to exceeding expectations and building lasting relationships.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Milestone Timeline -->
+    <section class="timeline-section">
+      <div class="container">
+        <h2 class="section-title">Our Journey</h2>
+        <div class="gold-line"></div>
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+              <div class="timeline-year">1985</div>
+              <h3>The Beginning</h3>
+              <p>AVERY DAVIS Textile founded with a vision to revolutionize the luxury textile industry.</p>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+              <div class="timeline-year">1995</div>
+              <h3>International Expansion</h3>
+              <p>Expanded operations to 15 countries, establishing a global presence.</p>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+              <div class="timeline-year">2008</div>
+              <h3>Sustainability Initiative</h3>
+              <p>Launched eco-friendly manufacturing processes and sustainable sourcing program.</p>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+              <div class="timeline-year">2020</div>
+              <h3>Digital Transformation</h3>
+              <p>Launched online platform, bringing luxury textiles to customers worldwide.</p>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+              <div class="timeline-year">2025</div>
+              <h3>40 Years of Excellence</h3>
+              <p>Celebrating four decades of craftsmanship and innovation.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Statistics -->
+    <section class="stats-about">
+      <div class="container">
+        <div class="stats-grid">
+          <div class="stat-item">
+            <h3>500+</h3>
+            <p>Premium Fabrics</p>
+          </div>
+          <div class="stat-item">
+            <h3>50+</h3>
+            <p>Countries Served</p>
+          </div>
+          <div class="stat-item">
+            <h3>10,000+</h3>
+            <p>Happy Clients</p>
+          </div>
+          <div class="stat-item">
+            <h3>40+</h3>
+            <p>Years of Excellence</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Social Media & App Download Section -->
+    <section class="social-app-section">
+      <div class="container">
+        <div class="social-app-grid">
+          <div class="social-links-container">
+            <h3>Connect With Us</h3>
+            <p>Follow our journey on social media for inspiration, updates, and exclusive offers.</p>
+            <div class="social-buttons">
+              <a href="https://www.facebook.com/averydavistextile" target="_blank" class="social-btn">
+                <i class="fab fa-facebook-f"></i>
+                <span>Facebook Page</span>
+              </a>
+              <a href="https://www.instagram.com/averydavistextile" target="_blank" class="social-btn">
+                <i class="fab fa-instagram"></i>
+                <span>Instagram</span>
+              </a>
+              <a href="https://www.pinterest.com/averydavistextile" target="_blank" class="social-btn">
+                <i class="fab fa-pinterest"></i>
+                <span>Pinterest</span>
+              </a>
+              <a href="https://www.linkedin.com/company/averydavistextile" target="_blank" class="social-btn">
+                <i class="fab fa-linkedin-in"></i>
+                <span>LinkedIn</span>
+              </a>
+            </div>
+            
+            <!-- Instagram Feed Preview -->
+            <div class="instagram-feed">
+              <h4 style="color: var(--white); margin-bottom: 1rem;"><i class="fab fa-instagram"></i> Latest from Instagram</h4>
+              <div class="instagram-grid" id="instagramFeed">
+                <img src="https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?w=200&h=200&fit=crop" alt="Instagram Post">
+                <img src="https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?w=200&h=200&fit=crop" alt="Instagram Post">
+                <img src="https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?w=200&h=200&fit=crop" alt="Instagram Post">
+                <img src="https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?w=200&h=200&fit=crop" alt="Instagram Post">
+              </div>
+            </div>
+          </div>
+          
+          <div class="app-download-container">
+            <h3>Download Our App</h3>
+            <p>Experience luxury textiles at your fingertips. Shop, explore, and get exclusive app-only offers.</p>
+            <div class="app-buttons">
+              <a href="#" class="app-btn" onclick="showDownloadAlert('Google Play')">
+                <i class="fab fa-google-play"></i>
+                <span>
+                  <small>GET IT ON</small>
+                  Google Play
+                </span>
+              </a>
+              <a href="#" class="app-btn" onclick="showDownloadAlert('App Store')">
+                <i class="fab fa-apple"></i>
+                <span>
+                  <small>Download on the</small>
+                  App Store
+                </span>
+              </a>
+              <a href="#" class="app-btn" onclick="showDownloadAlert('Huawei AppGallery')">
+                <i class="fas fa-store"></i>
+                <span>
+                  <small>Explore on</small>
+                  AppGallery
+                </span>
+              </a>
+            </div>
+            
+            <!-- QR Code for Mobile Download -->
+            <div style="margin-top: 2rem; text-align: center;">
+              <div style="background: var(--white); padding: 1rem; border-radius: 15px; display: inline-block;">
+                <i class="fas fa-qrcode" style="font-size: 3rem; color: var(--black);"></i>
+                <p style="color: var(--black); margin-top: 0.5rem;">Scan to Download</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Leadership Team -->
+    <section class="team-section">
+      <div class="container">
+        <h2 class="section-title">Leadership Team</h2>
+        <div class="gold-line"></div>
+        <div class="team-grid">
+          <div class="team-card">
+            <div class="team-image">
+              <img src="https://randomuser.me/api/portraits/women/68.jpg" alt="CEO">
+            </div>
+            <div class="team-info">
+              <h3 class="team-name">Eleanor Davis</h3>
+              <p class="team-role">Founder & CEO</p>
+              <p>Visionary leader with 40+ years of textile expertise.</p>
+            </div>
+          </div>
+          <div class="team-card">
+            <div class="team-image">
+              <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Creative Director">
+            </div>
+            <div class="team-info">
+              <h3 class="team-name">Jonathan Avery</h3>
+              <p class="team-role">Creative Director</p>
+              <p>Leading innovation in textile design and trends.</p>
+            </div>
+          </div>
+          <div class="team-card">
+            <div class="team-image">
+              <img src="https://randomuser.me/api/portraits/women/45.jpg" alt="Operations Head">
+            </div>
+            <div class="team-info">
+              <h3 class="team-name">Maria Rodriguez</h3>
+              <p class="team-role">Head of Operations</p>
+              <p>Ensuring quality and sustainability across all processes.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Call to Action -->
+    <section style="padding: 4rem 0; text-align: center; background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-dark));">
+      <div class="container">
+        <h2 style="color: var(--black); font-size: 2rem; margin-bottom: 1rem;">Ready to Experience Luxury?</h2>
+        <p style="color: var(--black); margin-bottom: 2rem;">Explore our premium collection and elevate your creations</p>
+        <a href="products.html" class="btn" style="background: var(--black); color: var(--accent-gold); padding: 12px 32px; border-radius: 50px; text-decoration: none; font-weight: 600;">Shop Now <i class="fas fa-arrow-right"></i></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <h3>AVERY DAVIS</h3>
+        <p>Redefining textile luxury with sustainable elegance since 1985.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Quick Links</h4>
+        <ul style="list-style: none;">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="products.html">Products</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-links">
+        <h4>Collections</h4>
+        <ul style="list-style: none;">
+          <li><a href="#">Cotton</a></li>
+          <li><a href="#">Silk</a></li>
+          <li><a href="#">Linen</a></li>
+          <li><a href="#">Wool</a></li>
+        </ul>
+      </div>
+      <div class="footer-contact">
+        <h4>Contact</h4>
+        <p><i class="fas fa-phone-alt"></i> +94 112 345 678</p>
+        <p><i class="fas fa-envelope"></i> luxury@averydavis.com</p>
+        <p><i class="fab fa-instagram"></i> @averydavistextile</p>
+        <p><i class="fab fa-facebook"></i> /averydavistextile</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2025 AVERY DAVIS Textile. All rights reserved. | <a href="#">Privacy Policy</a> | <a href="#">Terms of Service</a></p>
+    </div>
+  </footer>
+
+  <script>
+    // ===== CART MANAGEMENT =====
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+    function updateCartBadge() {
+      const badge = document.getElementById('cartCountBadge');
+      if (badge) {
+        const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+        badge.textContent = totalItems;
+      }
+    }
+
+    // ===== DARK MODE TOGGLE =====
+    function initDarkMode() {
+      const toggle = document.getElementById('darkModeToggle');
+      const savedTheme = localStorage.getItem('theme');
+      
+      if (savedTheme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        toggle.innerHTML = '<i class="fas fa-sun"></i>';
+      }
+      
+      if (toggle) {
+        toggle.addEventListener('click', () => {
+          const currentTheme = document.documentElement.getAttribute('data-theme');
+          if (currentTheme === 'dark') {
+            document.documentElement.removeAttribute('data-theme');
+            localStorage.setItem('theme', 'light');
+            toggle.innerHTML = '<i class="fas fa-moon"></i>';
+          } else {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            localStorage.setItem('theme', 'dark');
+            toggle.innerHTML = '<i class="fas fa-sun"></i>';
+          }
+        });
+      }
+    }
+
+    // ===== MOBILE MENU =====
+    function initMobileMenu() {
+      const menuBtn = document.getElementById('mobileMenuBtn');
+      const navLinks = document.getElementById('navLinks');
+      
+      if (menuBtn && navLinks) {
+        menuBtn.addEventListener('click', () => {
+          navLinks.classList.toggle('active');
+        });
+      }
+    }
+
+    // ===== DOWNLOAD ALERT =====
+    window.showDownloadAlert = function(store) {
+      alert(`The ${store} app will be available soon! Stay tuned for the launch of AVERY DAVIS Textile mobile app.`);
+    }
+
+    // ===== SMOOTH SCROLLING =====
+    function initSmoothScroll() {
+      document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+          const href = this.getAttribute('href');
+          if (href !== '#' && href !== '') {
+            const target = document.querySelector(href);
+            if (target) {
+              e.preventDefault();
+              target.scrollIntoView({ behavior: 'smooth' });
+            }
+          }
+        });
+      });
+    }
+
+    // ===== ANIMATE STATS ON SCROLL =====
+    function animateStats() {
+      const stats = document.querySelectorAll('.stat-item h3');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.style.animation = 'countUp 2s ease-out';
+            observer.unobserve(entry.target);
+          }
+        });
+      });
+      
+      stats.forEach(stat => observer.observe(stat));
+    }
+
+    // ===== INSTAGRAM FEED SIMULATION =====
+    function loadInstagramFeed() {
+      const instagramImages = [
+        'https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?w=200&h=200&fit=crop',
+        'https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?w=200&h=200&fit=crop',
+        'https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?w=200&h=200&fit=crop',
+        'https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?w=200&h=200&fit=crop'
+      ];
+      
+      const feedContainer = document.getElementById('instagramFeed');
+      if (feedContainer) {
+        feedContainer.innerHTML = instagramImages.map(img => 
+          `<img src="${img}" alt="Instagram Post" onclick="window.open('https://www.instagram.com/averydavistextile', '_blank')">`
+        ).join('');
+      }
+    }
+
+    // ===== SOCIAL MEDIA BUTTONS =====
+    function initSocialLinks() {
+      const socialBtns = document.querySelectorAll('.social-btn');
+      socialBtns.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const href = btn.getAttribute('href');
+          if (href && href !== '#') {
+            window.open(href, '_blank');
+          }
+        });
+      });
+    }
+
+    // ===== INITIALIZE =====
+    document.addEventListener('DOMContentLoaded', () => {
+      updateCartBadge();
+      initDarkMode();
+      initMobileMenu();
+      initSmoothScroll();
+      animateStats();
+      loadInstagramFeed();
+      initSocialLinks();
+    });
+  </script>
+</body>
+</html>
